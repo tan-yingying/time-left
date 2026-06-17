@@ -7,7 +7,12 @@ Companion app for Video 36. Full design: `2026-06-18-time-left-design.md` (read 
 ## Verification (all phases)
 - `node --test` — calc engine tests pass
 - `node build.mjs` — produces `dist/index.html` with no error, time.mjs inlined (no remaining `<!--INLINE` marker, no `import`/`export` left in output)
-- Manual browser check (Ying eyeballs `dist/index.html`) — UI only, not a Ralph gate
+- `node smoke.mjs` — headless Chrome (Playwright, dev-only dependency) loads `dist/index.html` via `file://`, asserts **zero console errors**, the life-grid `<canvas>` exists, and each module's hero headline element is present and non-empty. This is the UI gate.
+- Manual browser check (Ying eyeballs `dist/index.html`) — final visual polish only
+
+**State & privacy constraint:** all state lives in the **URL query string only**. No `localStorage`, no cookies, no network calls. A shared link fully reproduces a view.
+
+**Layout:** fully responsive, verified at iPhone portrait (~390px) AND desktop (~1280px). Mobile-first is the design anchor (matches the 1080×1350 share image); desktop must not break.
 
 ## Success Criteria (all phases)
 - `node --test` exits 0
@@ -35,13 +40,15 @@ Companion app for Video 36. Full design: `2026-06-18-time-left-design.md` (read 
 ### Requirements
 - `build.mjs`: reads `src/index.html`, replaces `<!--INLINE:time.mjs-->` with the contents of `time.mjs` (stripped of `export` keywords) inside a `<script type="module">`-free inline block, writes `dist/index.html`. Idempotent; exits non-zero on missing marker or file.
 - `src/index.html` skeleton: mobile-first, single column, light/dark, editorial type, amber accent. Three module sections stubbed.
+- **Prefilled demo on first load** (when no URL params): sample family (parent 37, kids 3 & 1.5, parents 68) so grids + counts render immediately. User edits over it. `smoke.mjs` relies on this demo to assert rendering.
+- `smoke.mjs` added in this phase (Playwright headless, dev-only).
 - Module 1: age + life-expectancy (slider 70–100, default 85) inputs; canvas life grid (52 cols × lifeExp rows); spent/remaining/now dot states; weeks/months/years unit toggle.
 - Live "≈ X days / weeks / years left" headline above the grid, reacting to inputs + unit toggle.
 - URL query-string encode/decode for Module 1 inputs.
 ### Success Criteria
 - `node build.mjs` produces self-contained `dist/index.html`; life grid renders correct lived/remaining counts for a known birth date; headline matches the unit.
 ### Ralph Command
-`/ralph-loop:ralph-loop "Read the ralph spec and implement Spec 2 (build pipeline + Module 1). Verify build.mjs output is self-contained." --max-iterations 30 --completion-promise "node --test exits 0 and node build.mjs exits 0"`
+`/ralph-loop:ralph-loop "Read the ralph spec and implement Spec 2 (build pipeline + Module 1). Verify build.mjs output is self-contained." --max-iterations 30 --completion-promise "node --test exits 0, node build.mjs exits 0, node smoke.mjs exits 0"`
 
 ---
 
@@ -58,7 +65,7 @@ Companion app for Video 36. Full design: `2026-06-18-time-left-design.md` (read 
 ### Success Criteria
 - Changing the kids presence toggle visibly changes the headline %; all tracks clamp gracefully at edge inputs; `node --test` + `node build.mjs` pass.
 ### Ralph Command
-`/ralph-loop:ralph-loop "Read the ralph spec and implement Spec 3 (Module 2, four relationship tracks)." --max-iterations 35 --completion-promise "node --test exits 0 and node build.mjs exits 0"`
+`/ralph-loop:ralph-loop "Read the ralph spec and implement Spec 3 (Module 2, four relationship tracks)." --max-iterations 35 --completion-promise "node --test exits 0, node build.mjs exits 0, node smoke.mjs exits 0"`
 
 ---
 
@@ -74,4 +81,4 @@ Companion app for Video 36. Full design: `2026-06-18-time-left-design.md` (read 
 ### Success Criteria
 - All modules animate on reveal; PNG export downloads at 1080×1350; copied link reproduces state on reload; reduced-motion respected; `node --test` + `node build.mjs` pass.
 ### Ralph Command
-`/ralph-loop:ralph-loop "Read the ralph spec and implement Spec 4 (Module 3, share, animation, a11y). Final self-contained build." --max-iterations 30 --completion-promise "node --test exits 0 and node build.mjs exits 0"`
+`/ralph-loop:ralph-loop "Read the ralph spec and implement Spec 4 (Module 3, share, animation, a11y). Final self-contained build." --max-iterations 30 --completion-promise "node --test exits 0, node build.mjs exits 0, node smoke.mjs exits 0"`
