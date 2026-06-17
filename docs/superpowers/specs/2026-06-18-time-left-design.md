@@ -1,0 +1,116 @@
+# Time Left — Design Spec (v1)
+
+*Companion web app for Video 36 ("FI Update as a Family of 4"). Inspired by Tim Urban's "The Tail End" (Wait But Why, 2015).*
+
+Date: 2026-06-18
+
+---
+
+## 1. Purpose
+
+Make the scarcity of time **felt, not argued**. The video's emotional center is the Time/Money/Health triangle and the line *"Time and health only spend down. Money's the only one I can grow back."* This app proves that line visually: it shows how much of your life, your time with the people you love, and your recurring joys is already spent vs. still ahead. The dots do the persuading.
+
+Audience: parents arriving on a phone from a link. Must look good as a screenshot. Tone: reflective, gentle, never preachy.
+
+## 2. Build & hosting
+
+- **Single self-contained `index.html`** — vanilla JS, no build step, no framework, no dependencies except a tiny inline PNG-export path. Matches the existing `dashboard.html` pattern in this repo; opens locally or drops onto any static host (GitHub Pages / Netlify / Vercel drag-drop).
+- All logic client-side. Nothing sent anywhere or stored remotely. Optional `localStorage` for returning-user convenience, clearly resettable.
+- Lives at `/Users/yingyingtan/Projects/youtube/apps/time-left/` (its own git repo).
+
+## 3. Structure — one scrolling page, three modules
+
+Progressive but everything stays visible on scroll. A curious user can jump straight to any module; inputs live-update their grids.
+
+### Module 1 — Your life in weeks
+The classic Tail End life grid. 52 columns × `lifeExpectancy` rows (~85 → 4,420 dots). Filled = weeks lived, hollow = ahead, one amber dot = this week. Unit toggle: weeks / months / years.
+
+Inputs: birth date *or* age; life expectancy (default **85**, slider 70–100).
+
+### Module 2 — The people
+A depleting dot grid per relationship, each with a headline "% already spent." This module *is* the triangle made literal.
+
+1. **Your kids** (anchor, one per child). Modulated by a **presence choice** — `stay-home / work-from-home / childcare + work` — which swaps the hours-per-day-per-phase values and visibly refills/empties the dots. This is where the video's confession lives: spending choices are really *time* choices.
+   - Inputs per child: name (optional), current age (decimals/months allowed), leaves-home age (default 18), visit-days/year after leaving (default 10).
+   - Lead visualization: **weekends left at home** = `(leaveAge − childAge) × 52` depleting dots, with milestone bands (toddler / preschool / primary / secondary). Toggle: **% of in-person time used** (100-dot grid from the hours model).
+2. **Your parents** — the most sobering. Inputs: their current age, days/year you see them now. `daysRemaining = (lifespan − theirAge) × daysPerYear`. Headline echoes Tim Urban: most in-person parent time is spent by 18.
+3. **Childhood / school friends** — a group in its "final 7%." Input: meetups/year now + their/your shared horizon.
+4. **Your partner / spouse** — days together remaining over a shared lifespan. Completes the family picture.
+
+### Module 3 — How many left
+Concrete depleting tallies in big type + a small dot strip each. Parent-flavored, editable:
+- Summers before they leave home
+- Bedtime stories left
+- Family holidays
+- CNY reunions with your parents
+- Books you'll read (frequency input)
+
+### Reflection / share (footer of page)
+The kids milestone ladder (ages 1/3/5/7/12/18 → % used), one reflective line, "Save image" + "Copy link", and the plain privacy statement.
+
+## 4. Calculation engine (build & verify FIRST)
+
+Pure functions, isolated at the top of the script (or `time.js` if split). Build and sanity-check before any UI.
+
+### 4.1 Kids — hours model (from brief §8)
+```js
+// "Very present" default; presets swap the numbers
+const PHASES = [
+  { from: 0,  to: 3,  hoursPerDay: 12 },
+  { from: 3,  to: 6,  hoursPerDay: 8  },
+  { from: 6,  to: 12, hoursPerDay: 5  },
+  { from: 12, to: 18, hoursPerDay: 3  },
+];
+const TAIL = { visitDaysPerYear: 10, hoursPerVisitDay: 8 };
+
+const PRESETS = {
+  "stay-home":          { 0:12, 3:8, 6:5, 12:3 },
+  "work-from-home":     { 0:8,  3:6, 6:5, 12:3 },
+  "childcare + work":   { 0:5,  3:5, 6:4, 12:3 },
+};
+```
+Functions: `hoursAtAge`, `totalLifetimeHours`, `hoursUsed`, `pctUsed` (per brief §8.2). `parentAgeNow` comes from Module 1; fallback 35 with an "approximate" note if skipped.
+
+**Calibration check (do not let a refactor break this):** "stay-home" preset → ~93% of in-person time used by age 18. Milestone ladder with these defaults ≈ age 1 → 10% · 3 → 31% · 5 → 45% · 7 → 56% · 12 → 78% · 18 → 93%.
+
+### 4.2 Parents / friends / partner — days model
+```js
+function daysRemaining(otherAge, sharedHorizon, daysPerYear) {
+  return Math.max(0, (sharedHorizon - otherAge)) * daysPerYear;
+}
+// partner: shared lifespan; parents/friends: their horizon
+```
+
+### 4.3 Life grid
+`weeksTotal = lifeExpectancy * 52`; `weeksLived = floor((today − birthDate)/week)`; fill first `weeksLived`.
+
+## 5. Visual & UX
+
+- Mobile-first, single column, generous whitespace, editorial type. Looks intentional, not a template.
+- Dot states: spent (solid muted ink), remaining (15% opacity), **now** (one warm amber dot, slightly larger). Milestone/phase bands as low-saturation tints. Works light + dark.
+- Animation: input change → dots fill/unfill with a ~300–500ms stagger. This is when the point lands. Respect `prefers-reduced-motion`.
+- Tooltips: tap (mobile) / hover (desktop), one line — date, age, or milestone.
+- Accessibility: each grid has an `aria-label` summary + text equivalent (% and counts). Never pure decoration.
+- Performance: life grid on `<canvas>`; relationship + activity grids as SVG (small enough). Recompute is instant — pure functions, no network. Never render NaN, negatives, or 4,000 DOM nodes.
+
+## 6. Share & privacy
+
+- **Save as image:** current section → 1080×1350 portrait PNG (canvas `toBlob`; inline a minimal renderer rather than a heavy lib if feasible). Bake in title + headline number so the screenshot stands alone.
+- **Shareable link:** all inputs encoded in URL query string (`?age=3&life=85&kids=...`); a link reproduces the exact view. No server.
+- **Privacy:** stated plainly in footer — everything runs in the browser, nothing leaves the device.
+
+## 7. Naming
+
+Working title **"Time Left."** Subtitle candidate: *"for the years that matter."* Accent color: one warm amber. (Open to rename.)
+
+## 8. Edge cases
+
+Child age ≥ leave-home age (show mostly-full grid + gentle message). Parent/partner age ≥ horizon → clamp to 0, no negatives. Babies in months/decimals. Absurd inputs clamped at sliders. Leap-year approximation is fine.
+
+## 9. Out of scope (v1)
+
+Accounts, server storage, multi-language, saving profiles remotely. ("What if" comparison sliders, per-child pinned notes, and EN/中文 localization are v2 candidates.)
+
+---
+
+*Source concept: Tim Urban, "The Tail End," Wait But Why (2015). Relationship "% spent" insight and the kids in-person-hours model are extensions for this app.*
