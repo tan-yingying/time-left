@@ -48,10 +48,12 @@ Companion app for Video 36. Full design: `2026-06-18-time-left-design.md` (read 
 ## Spec 3: Module 2 — the people
 ### Prerequisites: Spec 2 complete.
 ### Requirements
-- Kids track (repeatable): name optional, age (decimals/months), leave-home age (default 18), visit-days/year (default 10); presence toggle (stay-home / WFH / childcare) that swaps PRESETS and re-animates dots; SVG grid; lead = "weekends left" with milestone bands; toggle = "% in-person used" 100-dot grid; headline % above.
-- Parents track: their age + days/year seen → `daysRemaining` dots + headline.
-- Friends track: meetups/year + horizon → remaining-meetups dots.
-- Partner track: shared lifespan + days/year together → days-remaining dots.
+- Each track's **hero display = concrete count** (big), with **"% already spent" as a small caption** beneath. Count leads, not percentage.
+- Kids track (repeatable): name optional, age (decimals/months), leave-home age (default 18), visit-days/year (default 10); presence toggle (stay-home / WFH / childcare) that swaps PRESETS and re-animates the dots AND the hero count; SVG grid; lead count = "weekends left" with milestone bands; toggle = "% in-person used" 100-dot grid.
+- Parents track: their age + days/year seen → hero = `daysRemaining` ("≈ N more times you'll see them").
+- Friends track: meetups/year + horizon → hero = remaining meetups.
+- Partner track: shared lifespan + days/year together → hero = days remaining.
+- Changing a lever (presence toggle or current age) visibly moves the hero count — this is the core interaction.
 - All four added to URL state.
 ### Success Criteria
 - Changing the kids presence toggle visibly changes the headline %; all tracks clamp gracefully at edge inputs; `node --test` + `node build.mjs` pass.
@@ -63,7 +65,7 @@ Companion app for Video 36. Full design: `2026-06-18-time-left-design.md` (read 
 ## Spec 4: Module 3 + share + animation polish
 ### Prerequisites: Spec 3 complete.
 ### Requirements
-- Module 3 "how many left": summers / bedtime stories / family holidays / CNY reunions / books; each = remaining count (big type) + SVG dot strip; editable frequency inputs; uses age + life-exp from Module 1.
+- Module 3 "fun facts" (sweet + cheeky): Christmases at home / summer holidays / bedtime stories / Sunday lunches with parents / Friends-rewatches (236 eps, 1/day) / pizzas; each = remaining count (big type) + emoji + **visible assumption in small text** + SVG dot strip; editable frequency inputs; all derived from age + life-exp (Module 1) and Module 2 inputs (no hard-coded numbers).
 - Animation engine: stagger-fill on module reveal (IntersectionObserver) + fill/unfill on input change; `prefers-reduced-motion` → instant.
 - Save-as-image: current section → 1080×1350 PNG via canvas `toBlob`, baked-in title + headline.
 - Reflection footer: milestone ladder, one reflective line, Save image + Copy link, plain privacy statement.

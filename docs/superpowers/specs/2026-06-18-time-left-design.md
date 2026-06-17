@@ -6,9 +6,13 @@ Date: 2026-06-18
 
 ---
 
-## 1. Purpose
+## 1. Purpose & framing
 
-Make the scarcity of time **felt, not argued**. The video's emotional center is the Time/Money/Health triangle and the line *"Time and health only spend down. Money's the only one I can grow back."* This app proves that line visually: it shows how much of your life, your time with the people you love, and your recurring joys is already spent vs. still ahead. The dots do the persuading.
+Make the scarcity of time **felt, not argued**. The video's emotional center is the Time/Money/Health triangle and the line *"Time and health only spend down. Money's the only one I can grow back."*
+
+**The app answers one question:** *"How much time do you actually have left with the people you love?"* The intro poses exactly that. The user picks who (kid / parents / friends / partner), enters their age + life choices, and the app answers with a concrete falling count. The **presence toggle and current age are the levers** — change a lever, watch the number move. That is the whole point: your choices change the answer.
+
+**Hero metric = a concrete count, not a percentage.** Big number = weekends / days / times left (e.g. "≈ 1,100 weekends before he leaves home"). The "% already spent" is a small supporting caption underneath. The count is more visceral, more screenshot-able, and leaves something to hold rather than feeling hopeless.
 
 Audience: parents arriving on a phone from a link. Must look good as a screenshot. Tone: reflective, gentle, never preachy.
 
@@ -39,13 +43,16 @@ A depleting dot grid per relationship, each with a headline "% already spent." T
 3. **Childhood / school friends** — a group in its "final 7%." Input: meetups/year now + their/your shared horizon.
 4. **Your partner / spouse** — days together remaining over a shared lifespan. Completes the family picture.
 
-### Module 3 — How many left
-Concrete depleting tallies in big type + a small dot strip each. Parent-flavored, editable:
-- Summers before they leave home
-- Bedtime stories left
-- Family holidays
-- CNY reunions with your parents
-- Books you'll read (frequency input)
+### Module 3 — Fun facts (time left, sweet + cheeky)
+Playful "time left" facts, each with its **assumption shown in small text** so it's honest and fun. Big count + small dot strip + emoji. Mix tender and cheeky so it balances the heavy modules — this is the shareable, tag-a-friend part. Defaults (editable frequency where relevant):
+- 🎄 Christmases with the kids at home
+- ☀️ Summer holidays before they're teens
+- 📚 Bedtime stories left
+- 🍜 Sunday lunches with your parents
+- 📺 Times you could rewatch *Friends* (236 eps, 1/day) in your life
+- 🍕 More pizzas / favorite-meal counts
+
+All facts derive from age + life-expectancy (Module 1) and the relationship inputs (Module 2); none are hard-coded numbers.
 
 ### Reflection / share (footer of page)
 The kids milestone ladder (ages 1/3/5/7/12/18 → % used), one reflective line, "Save image" + "Copy link", and the plain privacy statement.
