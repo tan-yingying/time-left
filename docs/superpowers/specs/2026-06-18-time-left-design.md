@@ -25,7 +25,9 @@ Progressive but everything stays visible on scroll. A curious user can jump stra
 ### Module 1 — Your life in weeks
 The classic Tail End life grid. 52 columns × `lifeExpectancy` rows (~85 → 4,420 dots). Filled = weeks lived, hollow = ahead, one amber dot = this week. Unit toggle: weeks / months / years.
 
-Inputs: birth date *or* age; life expectancy (default **85**, slider 70–100).
+**Live headline above the grid:** *how much you have left* — "≈ X days / weeks / years left." The number reflects the current unit toggle and updates as age / life expectancy change. This is the personal "days left" counter (distinct from Module 3, which counts activities).
+
+Inputs: birth date *or* age (current age is the required input here); life expectancy (default **85**, slider 70–100).
 
 ### Module 2 — The people
 A depleting dot grid per relationship, each with a headline "% already spent." This module *is* the triangle made literal.
@@ -88,7 +90,10 @@ function daysRemaining(otherAge, sharedHorizon, daysPerYear) {
 
 - Mobile-first, single column, generous whitespace, editorial type. Looks intentional, not a template.
 - Dot states: spent (solid muted ink), remaining (15% opacity), **now** (one warm amber dot, slightly larger). Milestone/phase bands as low-saturation tints. Works light + dark.
-- Animation: input change → dots fill/unfill with a ~300–500ms stagger. This is when the point lands. Respect `prefers-reduced-motion`.
+- Animation — two triggers, same engine:
+  - **Module reveal:** when a module scrolls into view (IntersectionObserver) or is tapped into, its dots stagger-fill into place rather than appearing all at once (~400–700ms across the grid). The first impression of each module is the dots filling up.
+  - **Input change:** dots fill/unfill with a ~300–500ms stagger. This is when the point lands.
+  - Respect `prefers-reduced-motion` (instant, no stagger) for both.
 - Tooltips: tap (mobile) / hover (desktop), one line — date, age, or milestone.
 - Accessibility: each grid has an `aria-label` summary + text equivalent (% and counts). Never pure decoration.
 - Performance: life grid on `<canvas>`; relationship + activity grids as SVG (small enough). Recompute is instant — pure functions, no network. Never render NaN, negatives, or 4,000 DOM nodes.
