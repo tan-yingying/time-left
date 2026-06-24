@@ -18,8 +18,8 @@ Audience: parents arriving on a phone from a link. Must look good as a screensho
 
 ## 2. Build & hosting
 
-- **Single self-contained `index.html`** — vanilla JS, no build step, no framework, no dependencies except a tiny inline PNG-export path. Matches the existing `dashboard.html` pattern in this repo; opens locally or drops onto any static host (GitHub Pages / Netlify / Vercel drag-drop).
-- All logic client-side. Nothing sent anywhere or stored remotely. Optional `localStorage` for returning-user convenience, clearly resettable.
+- **Self-contained shipped `dist/index.html`** — vanilla JS (pure ESM), no framework, no runtime npm dependencies. The math lives in `time.mjs`; `build.mjs` inlines it into `src/index.html` (at the `<!--INLINE:time.mjs-->` marker, `export` keywords stripped) to produce a single `dist/index.html` that opens by double-click and drops onto any static host (GitHub Pages / Netlify / Vercel drag-drop). Source stays split so the math is testable via `node --test`; the shipped file is self-contained. (Playwright is a dev-only dependency for the smoke test, never shipped.)
+- All logic client-side. **No state is stored anywhere** — no `localStorage`, no cookies, no IndexedDB, no remote/network calls. The URL query string is the only persistence; a shared link fully reproduces a view.
 - Lives at `/Users/yingyingtan/Projects/youtube/apps/time-left/` (its own git repo).
 
 ## 3. Structure — one scrolling page, three modules
@@ -59,7 +59,9 @@ The kids milestone ladder (ages 1/3/5/7/12/18 → % used), one reflective line, 
 
 ## 4. Calculation engine (build & verify FIRST)
 
-Pure functions, isolated at the top of the script (or `time.js` if split). Build and sanity-check before any UI.
+Pure functions in `time.mjs` (split out so they're testable via `node --test`). Build and sanity-check before any UI.
+
+**Calibration is a locked oracle (±2):** the numbers below are the test's source of truth. If the hours model can't hit them, adjust `PHASES`/`PRESETS` to match — do not relax the test.
 
 ### 4.1 Kids — hours model (from brief §8)
 ```js
@@ -108,12 +110,12 @@ function daysRemaining(otherAge, sharedHorizon, daysPerYear) {
 ## 6. Share & privacy
 
 - **Save as image:** current section → 1080×1350 portrait PNG (canvas `toBlob`; inline a minimal renderer rather than a heavy lib if feasible). Bake in title + headline number so the screenshot stands alone.
-- **Shareable link:** all inputs encoded in URL query string (`?age=3&life=85&kids=...`); a link reproduces the exact view. No server.
-- **Privacy:** stated plainly in footer — everything runs in the browser, nothing leaves the device.
+- **Shareable link:** all inputs encoded in URL query string (`?age=3&life=85&kids=...`); a link reproduces the exact view. The URL is the **only** persistence — no storage of any kind. No server.
+- **Privacy:** stated plainly in footer — everything runs in the browser, nothing is stored or leaves the device.
 
 ## 7. Naming
 
-Working title **"Time Left."** Subtitle candidate: *"for the years that matter."* Accent color: one warm amber. (Open to rename.)
+**Locked for v1:** title **"Time Left,"** subtitle *"for the years that matter,"* accent color one warm amber. No naming decisions left open for implementation.
 
 ## 8. Edge cases
 
