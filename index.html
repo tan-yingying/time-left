@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Time Left — for the years that matter</title>
+<style>
+  /* Editorial display face, self-hosted (no external network) */
+  @font-face {
+    font-family: "Playfair Display";
+    src: url("./fonts/playfair.ttf") format("truetype");
+    font-weight: 400 900;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #faf7f2;
+    --ink: #23201c;
+    --muted: #6f675d;
+    --line: #e7e0d5;
+    --card: #fffdf9;
+    --amber: #e8920c;           /* warm amber accent */
+    --amber-soft: #f6b65340;
+    --dot-spent: #5b5249;
+    --dot-remain: #5b524926;    /* ~15% opacity */
+    --tint: #e8920c14;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16140f;
+      --ink: #f1ece2;
+      --muted: #a59d8f;
+      --line: #2e2a22;
+      --card: #1d1a14;
+      --amber: #f5a623;
+      --amber-soft: #f5a62340;
+      --dot-spent: #cfc6b6;
+      --dot-remain: #cfc6b626;
+      --tint: #f5a62318;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  .display {
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+  }
+
+  header { text-align: center; margin-bottom: 8px; }
+  .brand { font-size: clamp(34px, 9vw, 56px); margin: 0; }
+  .brand .accent { color: var(--amber); }
+  .subtitle { color: var(--muted); font-style: italic; margin: 6px 0 0; font-size: 17px; }
+
+  section.module {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 18px;
+    margin-top: 22px;
+  }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: 0.14em;
+    font-size: 12px; color: var(--amber); font-weight: 700; margin: 0 0 4px;
+  }
+  .hero {
+    font-size: clamp(40px, 13vw, 76px);
+    margin: 2px 0 2px;
+  }
+  .hero .num { color: var(--amber); }
+  .hero-sub { color: var(--muted); margin: 0 0 16px; font-size: 16px; }
+
+  .controls { display: grid; gap: 16px; margin-top: 10px; }
+  .ctrl label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .ctrl .val { color: var(--ink); font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--amber); }
+
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .toggle button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 8px 16px; font-size: 14px; cursor: pointer; font-weight: 600;
+  }
+  .toggle button[aria-pressed="true"] { background: var(--amber); color: #fff; }
+
+  canvas#lifegrid { width: 100%; height: auto; display: block; margin: 18px 0 4px; border-radius: 10px; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .legend .spent { background: var(--dot-spent); }
+  .legend .remain { background: var(--dot-spent); opacity: 0.15; }
+  .legend .now { background: var(--amber); }
+
+  .stub { color: var(--muted); font-style: italic; }
+  footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .privacy { max-width: 460px; margin: 8px auto 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="brand display">Time <span class="accent">Left</span></h1>
+    <p class="subtitle">for the years that matter</p>
+  </header>
+
+  <!-- Module 1: your life in weeks -->
+  <section class="module" id="module-life" aria-labelledby="m1-hero">
+    <p class="eyebrow">Your life</p>
+    <h2 class="hero display" id="m1-hero"><span class="num" id="m1-count">—</span> <span id="m1-unit">weeks</span> left</h2>
+    <p class="hero-sub" id="m1-sub">Each dot is one week. The amber dot is right now.</p>
+
+    <div class="toggle" role="group" aria-label="Time unit">
+      <button data-unit="weeks"  aria-pressed="true">Weeks</button>
+      <button data-unit="months" aria-pressed="false">Months</button>
+      <button data-unit="years"  aria-pressed="false">Years</button>
+    </div>
+
+    <canvas id="lifegrid" aria-label="Life in weeks grid"></canvas>
+    <div class="legend">
+      <span><i class="spent"></i>lived</span>
+      <span><i class="remain"></i>still ahead</span>
+      <span><i class="now"></i>now</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label>Your age now: <span class="val" id="age-val">37</span></label>
+        <input type="range" id="age" min="0" max="100" step="1" value="37" />
+      </div>
+      <div class="ctrl">
+        <label>You expect to live to: <span class="val" id="le-val">85</span></label>
+        <input type="range" id="lifeExp" min="70" max="100" step="1" value="85" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Module 2 & 3 stubbed for later specs -->
+  <section class="module" id="module-people" aria-labelledby="m2-hero">
+    <p class="eyebrow">The people</p>
+    <h2 class="hero display" id="m2-hero">Coming next</h2>
+    <p class="stub">Kids, parents, friends, partner — the time you have left with each.</p>
+  </section>
+
+  <section class="module" id="module-facts" aria-labelledby="m3-hero">
+    <p class="eyebrow">The little things</p>
+    <h2 class="hero display" id="m3-hero">Coming next</h2>
+    <p class="stub">Christmases, summers, bedtime stories — counted.</p>
+  </section>
+
+  <footer>
+    <p class="privacy">Nothing you enter is saved or sent anywhere. There is no account, no
+      cookie, no server. Your numbers live only in this page's link — share the link, share the view.</p>
+  </footer>
+</div>
+
+<script type="module">
+  import { decodeState, encodeState, lifeWeeks } from "./time.mjs";
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let state = decodeState(window.location.search);
+
+  const $ = (id) => document.getElementById(id);
+  const ageEl = $("age"), leEl = $("lifeExp");
+  ageEl.value = Math.round(state.age);
+  leEl.value = Math.round(state.lifeExp);
+
+  function setUnit(u) {
+    state.unit = u;
+    document.querySelectorAll(".toggle button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.unit === u)));
+  }
+  setUnit(state.unit);
+
+  function headlineCount() {
+    const yearsLeft = Math.max(0, state.lifeExp - state.age);
+    if (state.unit === "years") return Math.round(yearsLeft);
+    if (state.unit === "months") return Math.round(yearsLeft * 12);
+    return Math.round(yearsLeft * 52);
+  }
+
+  function drawGrid() {
+    const { weeksTotal, weeksLived } = lifeWeeks({ age: state.age, lifeExp: state.lifeExp });
+    const cols = 52;
+    const rows = Math.ceil(weeksTotal / cols);
+    const canvas = $("lifegrid");
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth || 320;
+    const gap = 2;
+    const cell = (cssW - gap * (cols - 1)) / cols;
+    const r = Math.max(1.2, cell / 2 - 0.4);
+    const cssH = rows * cell + (rows - 1) * gap;
+
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    canvas.style.height = cssH + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    const css = getComputedStyle(document.documentElement);
+    const spent = css.getPropertyValue("--dot-spent").trim() || "#5b5249";
+    const amber = css.getPropertyValue("--amber").trim() || "#e8920c";
+
+    for (let i = 0; i < weeksTotal; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const cx = col * (cell + gap) + cell / 2;
+      const cy = row * (cell + gap) + cell / 2;
+      const isNow = i === Math.min(weeksLived, weeksTotal - 1);
+      ctx.beginPath();
+      ctx.globalAlpha = isNow ? 1 : (i < weeksLived ? 0.95 : 0.15);
+      ctx.fillStyle = isNow ? amber : spent;
+      ctx.arc(cx, cy, isNow ? r + 0.8 : r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    state.age = Number(ageEl.value);
+    state.lifeExp = Number(leEl.value);
+    $("age-val").textContent = state.age;
+    $("le-val").textContent = state.lifeExp;
+    $("m1-count").textContent = headlineCount().toLocaleString();
+    $("m1-unit").textContent = state.unit;
+    drawGrid();
+    const q = encodeState(state);
+    history.replaceState(null, "", q ? "?" + q : location.pathname);
+  }
+
+  ageEl.addEventListener("input", render);
+  leEl.addEventListener("input", render);
+  document.querySelectorAll(".toggle button").forEach((b) =>
+    b.addEventListener("click", () => { setUnit(b.dataset.unit); render(); }));
+  window.addEventListener("resize", drawGrid);
+
+  // Ensure the editorial face is applied before first paint of the grid sizing.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(render);
+  }
+  render();
+</script>
+</body>
+</html>

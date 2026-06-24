@@ -107,15 +107,100 @@ export function daysRemaining(otherAge, sharedHorizon, daysPerYear) {
   return years * Math.max(0, num(daysPerYear));
 }
 
+// ── Locked URL schema (contract — Specs 3–4 extend ADDITIVELY only) ──────────
+// Stable short keys. Kids are an indexed group: k0, k1, ... each "~"-joined as
+//   name~age~leaveAge~visitDays~presetIndex
+// Module 1 keys: a=age, le=lifeExp, u=unit index. Never rename/repurpose keys.
+export const UNITS = ["weeks", "months", "years"];
+export const PRESET_LIST = ["stay-home", "work-from-home", "childcare + work"];
+
+export const DEFAULT_STATE = {
+  age: 37,
+  lifeExp: 85,
+  unit: "weeks",
+  kids: [
+    { name: "", age: 3,   leaveAge: 18, visitDays: 10, preset: "stay-home" },
+    { name: "", age: 1.5, leaveAge: 18, visitDays: 10, preset: "stay-home" },
+  ],
+};
+
+function fmtNum(n) {
+  const x = num(n, 0);
+  return String(Math.round(x * 100) / 100);
+}
+
+function encKidName(name) {
+  return encodeURIComponent(String(name ?? "")).replace(/~/g, "%7E");
+}
+function decKidName(s) {
+  try { return decodeURIComponent(String(s ?? "")); } catch { return ""; }
+}
+
+export function encodeState(model = {}) {
+  const m = { ...DEFAULT_STATE, ...model };
+  const p = new URLSearchParams();
+  p.set("a", fmtNum(m.age));
+  p.set("le", fmtNum(m.lifeExp));
+  p.set("u", String(Math.max(0, UNITS.indexOf(m.unit))));
+  const kids = Array.isArray(m.kids) ? m.kids : [];
+  kids.forEach((k, i) => {
+    p.set("k" + i, [
+      encKidName(k.name),
+      fmtNum(k.age),
+      fmtNum(k.leaveAge),
+      fmtNum(k.visitDays),
+      Math.max(0, PRESET_LIST.indexOf(k.preset)),
+    ].join("~"));
+  });
+  return p.toString();
+}
+
+export function decodeState(query = "") {
+  let p;
+  try {
+    const q = typeof query === "string" ? query.replace(/^\?/, "") : query;
+    p = new URLSearchParams(q);
+  } catch {
+    p = new URLSearchParams();
+  }
+  const m = {
+    age: DEFAULT_STATE.age,
+    lifeExp: DEFAULT_STATE.lifeExp,
+    unit: DEFAULT_STATE.unit,
+    kids: DEFAULT_STATE.kids.map((k) => ({ ...k })),
+  };
+  if (p.has("a")) m.age = clamp(p.get("a"), 0, 120, DEFAULT_STATE.age);
+  if (p.has("le")) m.lifeExp = clamp(p.get("le"), 1, 120, DEFAULT_STATE.lifeExp);
+  if (p.has("u")) m.unit = UNITS[Math.round(clamp(p.get("u"), 0, UNITS.length - 1, 0))];
+
+  const kids = [];
+  for (let i = 0; p.has("k" + i); i++) {
+    const parts = String(p.get("k" + i)).split("~");
+    kids.push({
+      name: decKidName(parts[0]),
+      age: clamp(parts[1], 0, 18, 3),
+      leaveAge: clamp(parts[2], 0, 18, 18),
+      visitDays: clamp(parts[3], 0, 365, 10),
+      preset: PRESET_LIST[Math.round(clamp(parts[4], 0, PRESET_LIST.length - 1, 0))],
+    });
+  }
+  if (kids.length) m.kids = kids;
+  return m;
+}
+
 // ── Life grid (§4.3) ────────────────────────────────────────────────────────
-export function lifeWeeks({ birth, lifeExp, now } = {}) {
+export function lifeWeeks({ birth, lifeExp, now, age } = {}) {
   const exp = clamp(lifeExp, 1, 120, 85);
   const weeksTotal = Math.round(exp * 52);
-  const birthMs = birth instanceof Date ? birth.getTime() : Date.parse(birth);
-  const nowMs = now instanceof Date ? now.getTime() : (now != null ? Date.parse(now) : NaN);
   let weeksLived = 0;
-  if (Number.isFinite(birthMs) && Number.isFinite(nowMs)) {
-    weeksLived = Math.floor((nowMs - birthMs) / WEEK_MS);
+  if (age != null) {
+    weeksLived = Math.floor(clamp(age, 0, 120, 0) * 52);
+  } else {
+    const birthMs = birth instanceof Date ? birth.getTime() : Date.parse(birth);
+    const nowMs = now instanceof Date ? now.getTime() : (now != null ? Date.parse(now) : NaN);
+    if (Number.isFinite(birthMs) && Number.isFinite(nowMs)) {
+      weeksLived = Math.floor((nowMs - birthMs) / WEEK_MS);
+    }
   }
   weeksLived = clamp(weeksLived, 0, weeksTotal);
   return { weeksTotal, weeksLived, weeksRemaining: weeksTotal - weeksLived };
