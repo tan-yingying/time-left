@@ -76,11 +76,8 @@
   .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
   .btn { border: 1px solid var(--amber); background: var(--amber); color: #fff; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
   .btn.secondary { background: transparent; color: var(--amber); }
-  .ladder { font-size: 13px; color: var(--muted); text-align: center; margin: 6px 0 0; line-height: 1.8; }
-  .ladder b { color: var(--ink); }
-  .reflect { text-align: center; font-style: italic; color: var(--ink); margin: 14px auto 0; max-width: 460px; font-size: 17px; }
+  .reflect { text-align: center; font-style: italic; color: var(--ink); margin: 6px auto 0; max-width: 460px; font-size: 17px; }
 
-  .stub { color: var(--muted); font-style: italic; }
   footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
   .privacy { max-width: 460px; margin: 12px auto 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
@@ -88,10 +85,10 @@
   .reveal { opacity: 0; transform: translateY(12px); transition: opacity .55s ease, transform .55s ease; }
   .reveal.in { opacity: 1; transform: none; }
   @keyframes din { from { opacity: 0; transform: scale(.5); } }
-  body.anim .dots circle { animation: din .45s ease backwards; }
+  body.anim .dots.intro circle { animation: din .45s ease backwards; }
   @media (prefers-reduced-motion: reduce) {
     .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-    body.anim .dots circle { animation: none !important; }
+    body.anim .dots.intro circle { animation: none !important; }
   }
 </style>
 </head>
@@ -148,8 +145,7 @@
 
   <!-- Reflection footer -->
   <section class="module reveal" id="module-reflect" aria-labelledby="reflect-label">
-    <p class="eyebrow" id="reflect-label">If you stayed home with them</p>
-    <p class="ladder" id="ladder"></p>
+    <p class="eyebrow" id="reflect-label">The point</p>
     <p class="reflect">None of this is morbid. It's permission to spend the time you have left on the people in it.</p>
     <div class="actions">
       <button class="btn" id="save-img">Save as image</button>
@@ -167,8 +163,7 @@
 <script type="module">
   import {
     decodeState, encodeState, lifeWeeks, pctUsed, weekendsLeft, daysRemaining,
-    yearsLeft, funFactCount, untilLeaveHomeCount, milestoneLadder,
-    createShareCanvas, SHARE, PRESET_LIST,
+    yearsLeft, funFactCount, untilLeaveHomeCount, createShareCanvas, SHARE, PRESET_LIST,
   } from "./time.mjs";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -180,33 +175,15 @@
   ageEl.value = Math.round(state.age);
   leEl.value = Math.round(state.lifeExp);
   const cssVar = (n, fb) => (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const clampPct = (v) => Math.max(0, Math.min(100, Math.round(v)));
 
   function syncURL() {
     const q = encodeState(state);
     history.replaceState(null, "", q ? "?" + q : location.pathname);
   }
 
-  // ── dot grids ───────────────────────────────────────────────────────────────
-  const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
-  function smartDots(count, unit, unitPlural, maxDots = 120) {
-    count = Math.max(0, Math.round(count));
-    let per = 1;
-    for (const s of STEPS) { per = s; if (Math.ceil(count / s) <= maxDots) break; }
-    const dotCount = Math.ceil(count / per);
-    const legend = count === 0 ? `none left`
-      : per === 1 ? `each dot = one ${unit}`
-      : `each dot = ${per.toLocaleString()} ${unitPlural || unit + "s"}`;
-    return { svg: dotSvg(dotCount, null), legend };
-  }
-
-  // 100-dot percentage grid (for the child's in-person time).
-  function pctDots(pct) {
-    const filled = Math.max(0, Math.min(100, Math.round(pct)));
-    return { svg: dotSvg(100, filled), legend: `each dot = 1% of your in-person time · faded dots are already spent` };
-  }
-
-  function dotSvg(total, spentCount) {
+  // ── dot grids ─────────────────────────────────────────────────────────────
+  function dotSvg(total, spentCount, intro) {
     const cols = 20, step = 12, r = 4;
     const t = Math.max(0, Math.min(total, 600));
     const rows = Math.ceil(t / cols) || 1;
@@ -216,12 +193,25 @@
     for (let i = 0; i < t; i++) {
       const cx = (i % cols) * step + r + 1, cy = Math.floor(i / cols) * step + r + 1;
       const spent = spentCount != null && i < spentCount;
-      const op = spent ? 0.15 : 0.9;
-      const delay = (i % 60) * 10;
-      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ink}" opacity="${op}" style="animation-delay:${delay}ms"/>`;
+      const op = spent ? 0.15 : 0.9; // faded = already spent, solid = remaining
+      const style = intro ? ` style="animation-delay:${(i % 60) * 10}ms"` : "";
+      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ink}" opacity="${op}"${style}/>`;
     }
-    return `<svg class="dots" viewBox="0 0 ${w + 2} ${h + 2}" preserveAspectRatio="xMinYMin meet" role="img">${dots}</svg>`;
+    return `<svg class="dots${intro ? " intro" : ""}" viewBox="0 0 ${w + 2} ${h + 2}" preserveAspectRatio="xMinYMin meet" role="img">${dots}</svg>`;
   }
+  const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
+  function smartDots(count, unit, plural, intro, maxDots = 120) {
+    count = Math.max(0, Math.round(count));
+    let per = 1;
+    for (const s of STEPS) { per = s; if (Math.ceil(count / s) <= maxDots) break; }
+    const legend = count === 0 ? "none left"
+      : per === 1 ? `each dot = one ${unit}`
+      : `each dot = ${per.toLocaleString()} ${plural || unit + "s"}`;
+    return { svg: dotSvg(Math.ceil(count / per), null, intro), legend };
+  }
+  // Uniform people grid: 100 dots, faded = already behind you, solid = remaining.
+  function pctGrid(pctSpent, intro) { return dotSvg(100, clampPct(pctSpent), intro); }
+  function setDots(id, svg, legend) { $(id).innerHTML = svg + `<p class="legend-cap">${legend}</p>`; }
 
   // ── Module 1 ────────────────────────────────────────────────────────────────
   function setUnit(u) {
@@ -237,7 +227,6 @@
     if (state.unit === "months") return Math.round(y * 12);
     return Math.round(y * 52);
   }
-
   function drawGrid() {
     const { weeksTotal, weeksLived } = lifeWeeks({ age: state.age, lifeExp: state.lifeExp });
     const cols = 52, rows = Math.ceil(weeksTotal / cols);
@@ -263,167 +252,209 @@
     }
     ctx.globalAlpha = 1;
   }
-
-  // ── Module 2 tracks ─────────────────────────────────────────────────────────
-  function kidOpts(kid) {
-    return { preset: kid.preset, childAge: kid.age, leaveAge: kid.leaveAge,
-      parentAgeNow: state.age, parentLifeExp: state.lifeExp };
-  }
-
-  function renderChild() {
-    const kid = state.kids[0];
-    const wk = weekendsLeft(kid);
-    const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
-    const d = pctDots(pct);
-    const presetBtns = PRESET_LIST.map((p) =>
-      `<button data-preset="${p}" aria-pressed="${String(kid.preset === p)}">${p}</button>`).join("");
-    $("track-child").innerHTML = `
-      <h3>Your child</h3>
-      <h2 class="hero display"><span class="num">${wk.toLocaleString()}</span> weekends left at home</h2>
-      <p class="hero-sub"><strong>${pct}%</strong> of your in-person time with them is already spent.
-        Assuming they leave home at 18.</p>
-      <span class="sr-only">${pct}% of in-person time spent.</span>
-      ${d.svg}<p class="legend-cap">${d.legend}</p>
-      <div class="toggle" role="group" aria-label="Your time with them">${presetBtns}</div>
-      <div class="controls">
-        <div class="ctrl"><label>Their age now: <span class="val">${kid.age}</span></label>
-          <input type="range" id="kid-age" min="0" max="18" step="0.5" value="${kid.age}" /></div>
-      </div>`;
-  }
-
-  function trackHTML(id, title, count, unit, unitPlural, sub) {
-    const d = smartDots(count, unit, unitPlural);
-    return `<h3>${title}</h3>
-      <h2 class="hero display"><span class="num">${Math.round(count).toLocaleString()}</span> ${sub}</h2>
-      <span class="sr-only">${Math.round(count).toLocaleString()} ${unitPlural || unit + "s"} remaining.</span>
-      ${d.svg}<p class="legend-cap">${d.legend}</p>`;
-  }
-
-  function renderParents() {
-    const p = state.parents;
-    const days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
-    $("track-parents").innerHTML =
-      trackHTML("parents", "Your parents", days, "day", "days", "more days together") +
-      `<p class="hero-sub">Seeing them about ${Math.round(p.daysPerYear)} days a year, to age ${p.lifeExp}.</p>
-       <div class="controls">
-         <div class="ctrl"><label>Their age now: <span class="val">${p.age}</span></label>
-           <input type="range" id="par-age" min="40" max="100" step="1" value="${p.age}" /></div>
-         <div class="ctrl"><label>Days you see them / year: <span class="val">${p.daysPerYear}</span></label>
-           <input type="range" id="par-days" min="0" max="120" step="1" value="${p.daysPerYear}" /></div>
-       </div>`;
-  }
-
-  function renderFriends() {
-    const f = state.friends;
-    const meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
-    $("track-friends").innerHTML =
-      trackHTML("friends", "A close friend", meets, "meet-up", "meet-ups", "more times you'll meet") +
-      `<p class="hero-sub">Meeting about ${Math.round(f.meetupsPerYear)} times a year.</p>
-       <div class="controls">
-         <div class="ctrl"><label>Times you meet / year: <span class="val">${f.meetupsPerYear}</span></label>
-           <input type="range" id="fr-meet" min="0" max="100" step="1" value="${f.meetupsPerYear}" /></div>
-       </div>`;
-  }
-
-  function renderPartner() {
-    const pt = state.partner;
-    const yrs = Math.round(yearsLeft(state.age, pt.horizon));
-    $("track-partner").innerHTML =
-      trackHTML("partner", "Your partner", yrs, "year", "years", "more years side by side") +
-      `<p class="hero-sub">To a shared age of ${pt.horizon}.</p>
-       <div class="controls">
-         <div class="ctrl"><label>A shared age you'll reach: <span class="val">${pt.horizon}</span></label>
-           <input type="range" id="pt-horizon" min="50" max="100" step="1" value="${pt.horizon}" /></div>
-       </div>`;
-  }
-
-  // ── Module 3 fun facts (all derived) ────────────────────────────────────────
-  function factList() {
-    const kid = state.kids[0], age = state.age, le = state.lifeExp;
-    const par = state.parents, fa = state.facts;
-    const storiesEndAge = 12; // bedtime stories until they're ~12
-    return [
-      { emoji: "🎄", title: "Christmas mornings at home",
-        count: untilLeaveHomeCount(1, kid.age, 18), unit: "Christmas", plural: "Christmases",
-        assume: "One a year, until they leave home at 18." },
-      { emoji: "☀️", title: "Summer holidays together",
-        count: untilLeaveHomeCount(1, kid.age, 18), unit: "summer", plural: "summers",
-        assume: "One summer a year, until they're 18." },
-      { emoji: "📖", title: "Bedtime stories", editable: "storiesPerWeek", per: "a week",
-        count: untilLeaveHomeCount(fa.storiesPerWeek * 52, kid.age, storiesEndAge), unit: "story", plural: "stories",
-        assume: `${fa.storiesPerWeek} a week, until they're ${storiesEndAge}.` },
-      { emoji: "🍜", title: "Sunday lunches with your parents", editable: "lunchesPerYear", per: "a year",
-        count: funFactCount(fa.lunchesPerYear, par.age, par.lifeExp), unit: "lunch", plural: "lunches",
-        assume: `${fa.lunchesPerYear} a year, while your parents are around.` },
-      { emoji: "📺", title: "Full re-watches of Friends",
-        count: Math.floor(yearsLeft(age, le) * 365 / 236), unit: "re-watch", plural: "re-watches",
-        assume: "236 episodes, one a day." },
-      { emoji: "🍕", title: "Friday-night pizzas", editable: "pizzasPerWeek", per: "a week",
-        count: funFactCount(fa.pizzasPerWeek * 52, age, le), unit: "pizza", plural: "pizzas",
-        assume: `${fa.pizzasPerWeek} a week for the rest of your life.` },
-    ];
-  }
-
-  const FACT_RANGE = { storiesPerWeek: [0, 14, 1], lunchesPerYear: [0, 104, 1], pizzasPerWeek: [0, 7, 1] };
-  function renderFacts() {
-    $("facts").innerHTML = factList().map((f) => {
-      const d = smartDots(f.count, f.unit, f.plural);
-      let ctrl = "";
-      if (f.editable) {
-        const [mn, mx, st] = FACT_RANGE[f.editable];
-        ctrl = `<div class="controls"><div class="ctrl">
-          <label>How often: <span class="val">${state.facts[f.editable]}</span> ${f.per}</label>
-          <input type="range" data-fact="${f.editable}" min="${mn}" max="${mx}" step="${st}" value="${state.facts[f.editable]}" />
-        </div></div>`;
-      }
-      return `<div class="fact">
-        <h3><span class="emoji">${f.emoji}</span> ${f.title}</h3>
-        <h2 class="hero display" style="font-size:clamp(28px,8vw,44px)"><span class="num">${Math.round(f.count).toLocaleString()}</span> left</h2>
-        <p class="hero-sub">${esc(f.assume)}</p>
-        <span class="sr-only">${Math.round(f.count).toLocaleString()} ${f.plural} remaining.</span>
-        ${d.svg}<p class="legend-cap">${d.legend}</p>
-        ${ctrl}
-      </div>`;
-    }).join("");
-  }
-
-  function renderLadder() {
-    const kid = state.kids[0];
-    const L = milestoneLadder({ ...kidOpts(kid), preset: "stay-home" });
-    $("ladder").innerHTML = [1, 3, 5, 12, 18].map((a) => `at ${a}: <b>${L[a]}%</b>`).join(" · ")
-      + "<br>(share of all your in-person time, if you'd stayed home with them)";
-  }
-
-  // ── master render ────────────────────────────────────────────────────────────
-  function render() {
-    state.age = Number(ageEl.value); state.lifeExp = Number(leEl.value);
+  function updateLife() {
     $("age-val").textContent = state.age; $("le-val").textContent = state.lifeExp;
     $("m1-count").textContent = headlineCount().toLocaleString();
     $("m1-unit").textContent = state.unit;
     drawGrid();
-    renderChild(); renderParents(); renderFriends(); renderPartner();
-    renderFacts(); renderLadder();
+  }
+
+  // ── Module 2 (build once, update in place) ──────────────────────────────────
+  function kidOpts() {
+    const k = state.kids[0];
+    return { preset: k.preset, childAge: k.age, leaveAge: k.leaveAge,
+      parentAgeNow: state.age, parentLifeExp: state.lifeExp };
+  }
+  function childPctSpent() { return clampPct(pctUsed(state.kids[0].age, kidOpts()) * 100); }
+
+  function buildChild() {
+    const k = state.kids[0];
+    const btns = PRESET_LIST.map((p) =>
+      `<button data-preset="${p}" aria-pressed="${k.preset === p}">${p}</button>`).join("");
+    $("track-child").innerHTML = `
+      <h3>Your child</h3>
+      <h2 class="hero display"><span class="num" id="child-wk"></span> weekends left at home</h2>
+      <p class="hero-sub" id="child-cap"></p>
+      <div id="child-dots"></div>
+      <div class="toggle" role="group" aria-label="Your time with them" id="child-toggle">${btns}</div>
+      <div class="controls"><div class="ctrl">
+        <label>Their age now: <span class="val" id="kid-age-val"></span></label>
+        <input type="range" id="kid-age" min="0" max="18" step="0.5" value="${k.age}" />
+      </div></div>`;
+  }
+  function updateChild(intro) {
+    const k = state.kids[0], pct = childPctSpent();
+    $("child-wk").textContent = weekendsLeft(k).toLocaleString();
+    $("child-cap").innerHTML = `<strong>${pct}%</strong> of your in-person time with them is already spent. Assuming they leave home at 18.`;
+    setDots("child-dots", pctGrid(pct, intro), "each dot = 1% of your in-person time · faded dots are already spent");
+    $("kid-age-val").textContent = k.age;
+    document.querySelectorAll("#child-toggle button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.preset === k.preset)));
+  }
+
+  function buildParents() {
+    const p = state.parents;
+    $("track-parents").innerHTML = `
+      <h3>Your parents</h3>
+      <h2 class="hero display"><span class="num" id="par-hero"></span> more days together</h2>
+      <p class="hero-sub" id="par-sub"></p>
+      <div id="par-dots"></div>
+      <div class="controls">
+        <div class="ctrl"><label>Their age now: <span class="val" id="par-age-val"></span></label>
+          <input type="range" id="par-age" min="40" max="100" step="1" value="${p.age}" /></div>
+        <div class="ctrl"><label>Days you see them / year: <span class="val" id="par-days-val"></span></label>
+          <input type="range" id="par-days" min="0" max="120" step="1" value="${p.daysPerYear}" /></div>
+      </div>`;
+  }
+  function updateParents(intro) {
+    const p = state.parents;
+    const days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
+    $("par-hero").textContent = days.toLocaleString();
+    $("par-sub").textContent = `Seeing them about ${Math.round(p.daysPerYear)} days a year, to age ${p.lifeExp}.`;
+    setDots("par-dots", pctGrid(100 * p.age / p.lifeExp, intro), "each dot = 1% of their life · faded dots are already behind them");
+    $("par-age-val").textContent = p.age; $("par-days-val").textContent = p.daysPerYear;
+  }
+
+  function buildFriends() {
+    const f = state.friends;
+    $("track-friends").innerHTML = `
+      <h3>A close friend</h3>
+      <h2 class="hero display"><span class="num" id="fr-hero"></span> more times you'll meet</h2>
+      <p class="hero-sub" id="fr-sub"></p>
+      <div id="fr-dots"></div>
+      <div class="controls"><div class="ctrl">
+        <label>Times you meet / year: <span class="val" id="fr-meet-val"></span></label>
+        <input type="range" id="fr-meet" min="0" max="100" step="1" value="${f.meetupsPerYear}" />
+      </div></div>`;
+  }
+  function updateFriends(intro) {
+    const f = state.friends;
+    const meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
+    $("fr-hero").textContent = meets.toLocaleString();
+    $("fr-sub").textContent = `Meeting about ${Math.round(f.meetupsPerYear)} times a year.`;
+    setDots("fr-dots", pctGrid(100 * state.age / f.horizon, intro), "each dot = 1% of your shared time · faded dots are already behind you");
+    $("fr-meet-val").textContent = f.meetupsPerYear;
+  }
+
+  function buildPartner() {
+    const pt = state.partner;
+    $("track-partner").innerHTML = `
+      <h3>Your partner</h3>
+      <h2 class="hero display"><span class="num" id="pt-hero"></span> more years side by side</h2>
+      <p class="hero-sub" id="pt-sub"></p>
+      <div id="pt-dots"></div>
+      <div class="controls"><div class="ctrl">
+        <label>A shared age you'll reach: <span class="val" id="pt-horizon-val"></span></label>
+        <input type="range" id="pt-horizon" min="50" max="100" step="1" value="${pt.horizon}" />
+      </div></div>`;
+  }
+  function updatePartner(intro) {
+    const pt = state.partner;
+    const yrs = Math.round(yearsLeft(state.age, pt.horizon));
+    $("pt-hero").textContent = yrs.toLocaleString();
+    $("pt-sub").textContent = `To a shared age of ${pt.horizon}.`;
+    setDots("pt-dots", pctGrid(100 * state.age / pt.horizon, intro), "each dot = 1% of your shared time · faded dots are already behind you");
+    $("pt-horizon-val").textContent = pt.horizon;
+  }
+
+  // ── Module 3 fun facts (kid-correlated Christmas/summers removed) ────────────
+  const FACTS = [
+    { key: "stories", emoji: "📖", title: "Bedtime stories", editable: "storiesPerWeek", per: "a week", range: [0, 14, 1],
+      unit: "story", plural: "stories",
+      count: () => untilLeaveHomeCount(state.facts.storiesPerWeek * 52, state.kids[0].age, 12),
+      assume: () => `${state.facts.storiesPerWeek} a week, until they're 12.` },
+    { key: "lunches", emoji: "🍜", title: "Sunday lunches with your parents", editable: "lunchesPerYear", per: "a year", range: [0, 104, 1],
+      unit: "lunch", plural: "lunches",
+      count: () => funFactCount(state.facts.lunchesPerYear, state.parents.age, state.parents.lifeExp),
+      assume: () => `${state.facts.lunchesPerYear} a year, while your parents are around.` },
+    { key: "rewatch", emoji: "📺", title: "Full re-watches of Friends",
+      unit: "re-watch", plural: "re-watches",
+      count: () => Math.floor(yearsLeft(state.age, state.lifeExp) * 365 / 236),
+      assume: () => "236 episodes, one a day." },
+    { key: "pizza", emoji: "🍕", title: "Friday-night pizzas", editable: "pizzasPerWeek", per: "a week", range: [0, 7, 1],
+      unit: "pizza", plural: "pizzas",
+      count: () => funFactCount(state.facts.pizzasPerWeek * 52, state.age, state.lifeExp),
+      assume: () => `${state.facts.pizzasPerWeek} a week for the rest of your life.` },
+  ];
+  const factByKey = (k) => FACTS.find((f) => f.key === k);
+
+  function buildFacts() {
+    $("facts").innerHTML = FACTS.map((f) => {
+      let ctrl = "";
+      if (f.editable) {
+        const [mn, mx, st] = f.range;
+        ctrl = `<div class="controls"><div class="ctrl">
+          <label>How often: <span class="val" id="f-${f.key}-val"></span> ${f.per}</label>
+          <input type="range" data-fact="${f.editable}" data-fkey="${f.key}" min="${mn}" max="${mx}" step="${st}" value="${state.facts[f.editable]}" />
+        </div></div>`;
+      }
+      return `<div class="fact" id="fact-${f.key}">
+        <h3><span class="emoji">${f.emoji}</span> ${f.title}</h3>
+        <h2 class="hero display" style="font-size:clamp(28px,8vw,44px)"><span class="num" id="f-${f.key}-num"></span> left</h2>
+        <p class="hero-sub" id="f-${f.key}-sub"></p>
+        <div id="f-${f.key}-dots"></div>
+        ${ctrl}
+      </div>`;
+    }).join("");
+  }
+  function updateFact(f, intro) {
+    const c = f.count();
+    $(`f-${f.key}-num`).textContent = Math.round(c).toLocaleString();
+    $(`f-${f.key}-sub`).textContent = f.assume();
+    const d = smartDots(c, f.unit, f.plural, intro);
+    setDots(`f-${f.key}-dots`, d.svg, d.legend);
+    if (f.editable) $(`f-${f.key}-val`).textContent = state.facts[f.editable];
+  }
+
+  // ── targeted, coalesced updates (no full re-render on every input) ──────────
+  function run(token, intro) {
+    switch (token) {
+      case "life": updateLife(); break;
+      case "child": updateChild(intro); break;
+      case "parents": updateParents(intro); break;
+      case "friends": updateFriends(intro); break;
+      case "partner": updatePartner(intro); break;
+      default: if (token.startsWith("f:")) updateFact(factByKey(token.slice(2)), intro);
+    }
+  }
+  const dirty = new Set();
+  let raf = 0;
+  function mark(...tokens) {
+    tokens.forEach((t) => dirty.add(t));
+    if (reduceMotion || !("requestAnimationFrame" in window)) { flush(); return; }
+    if (!raf) raf = requestAnimationFrame(flush);
+  }
+  function flush() {
+    raf = 0;
+    const ts = [...dirty]; dirty.clear();
+    ts.forEach((t) => run(t, false));
     syncURL();
   }
 
-  // ── events ────────────────────────────────────────────────────────────────────
-  ageEl.addEventListener("input", render);
-  leEl.addEventListener("input", render);
+  // ── events ───────────────────────────────────────────────────────────────────
+  ageEl.addEventListener("input", () => {
+    state.age = Number(ageEl.value);
+    mark("life", "child", "friends", "partner", "f:rewatch", "f:pizza");
+  });
+  leEl.addEventListener("input", () => {
+    state.lifeExp = Number(leEl.value);
+    mark("life", "child", "f:rewatch", "f:pizza");
+  });
   document.querySelectorAll(".toggle button[data-unit]").forEach((b) =>
-    b.addEventListener("click", () => { setUnit(b.dataset.unit); render(); }));
-  window.addEventListener("resize", drawGrid);
+    b.addEventListener("click", () => { setUnit(b.dataset.unit); mark("life"); }));
+  window.addEventListener("resize", () => mark("life"));
 
   document.body.addEventListener("click", (e) => {
-    if (e.target.dataset.preset != null) { state.kids[0].preset = e.target.dataset.preset; render(); }
+    if (e.target.dataset.preset != null) { state.kids[0].preset = e.target.dataset.preset; mark("child"); }
   });
   document.body.addEventListener("input", (e) => {
     const t = e.target;
-    if (t.id === "kid-age") { state.kids[0].age = Number(t.value); renderChild(); renderFacts(); renderLadder(); syncURL(); }
-    else if (t.id === "par-age") { state.parents.age = Number(t.value); renderParents(); renderFacts(); syncURL(); }
-    else if (t.id === "par-days") { state.parents.daysPerYear = Number(t.value); renderParents(); renderFacts(); syncURL(); }
-    else if (t.id === "fr-meet") { state.friends.meetupsPerYear = Number(t.value); renderFriends(); syncURL(); }
-    else if (t.id === "pt-horizon") { state.partner.horizon = Number(t.value); renderPartner(); syncURL(); }
-    else if (t.dataset.fact != null) { state.facts[t.dataset.fact] = Number(t.value); renderFacts(); syncURL(); }
+    if (t.id === "kid-age") { state.kids[0].age = Number(t.value); mark("child", "f:stories"); }
+    else if (t.id === "par-age") { state.parents.age = Number(t.value); mark("parents", "f:lunches"); }
+    else if (t.id === "par-days") { state.parents.daysPerYear = Number(t.value); mark("parents"); }
+    else if (t.id === "fr-meet") { state.friends.meetupsPerYear = Number(t.value); mark("friends"); }
+    else if (t.id === "pt-horizon") { state.partner.horizon = Number(t.value); mark("partner"); }
+    else if (t.dataset.fact != null) { state.facts[t.dataset.fact] = Number(t.value); mark("f:" + t.dataset.fkey); }
   });
 
   // ── Save as image (1080×1350) ─────────────────────────────────────────────────
@@ -433,35 +464,34 @@
     const bg = cssVar("--bg", "#faf7f2"), ink = cssVar("--ink", "#23201c"), amber = cssVar("--amber", "#e8920c");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, SHARE.width, SHARE.height);
     ctx.textAlign = "center";
-    ctx.fillStyle = ink; ctx.font = '700 92px "Playfair Display", serif';
-    ctx.fillText("Time ", SHARE.width / 2 - 70, 230);
-    const tw = ctx.measureText("Time ").width;
-    ctx.fillStyle = amber; ctx.fillText("Left", SHARE.width / 2 - 70 + tw + 86, 230);
-    ctx.fillStyle = "#888"; ctx.font = 'italic 38px Georgia, serif';
+    ctx.fillStyle = ink; ctx.font = '700 88px "Playfair Display", serif';
+    const a = "Time ", b = "Left", aw = ctx.measureText(a).width, bw = ctx.measureText(b).width;
+    const startX = SHARE.width / 2 - (aw + bw) / 2;
+    ctx.textAlign = "left";
+    ctx.fillText(a, startX, 230);
+    ctx.fillStyle = amber; ctx.fillText(b, startX + aw, 230);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#8a8378"; ctx.font = 'italic 38px Georgia, serif';
     ctx.fillText("for the years that matter", SHARE.width / 2, 300);
 
     const kid = state.kids[0];
-    const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
+    const pct = childPctSpent();
     ctx.fillStyle = amber; ctx.font = '700 300px "Playfair Display", serif';
-    ctx.fillText(pct + "%", SHARE.width / 2, 720);
+    ctx.fillText(pct + "%", SHARE.width / 2, 730);
     ctx.fillStyle = ink; ctx.font = '600 50px "Playfair Display", serif';
-    ctx.fillText("of your in-person time with", SHARE.width / 2, 850);
-    ctx.fillText("your child is already spent", SHARE.width / 2, 920);
-    ctx.fillStyle = "#888"; ctx.font = '34px -apple-system, Georgia, serif';
-    ctx.fillText(`${weeksLeftHeadline()}  ·  ${weekendsLeft(kid).toLocaleString()} weekends left at home`, SHARE.width / 2, 1040);
-    ctx.font = 'italic 36px Georgia, serif';
-    ctx.fillText("Spend the time you have left", SHARE.width / 2, 1230);
-    ctx.fillText("on the people in it.", SHARE.width / 2, 1280);
+    ctx.fillText("of your in-person time with", SHARE.width / 2, 860);
+    ctx.fillText("your child is already spent", SHARE.width / 2, 930);
+    ctx.fillStyle = "#8a8378"; ctx.font = '34px -apple-system, Georgia, serif';
+    ctx.fillText(`${headlineCount().toLocaleString()} ${state.unit} left  ·  ${weekendsLeft(kid).toLocaleString()} weekends left at home`, SHARE.width / 2, 1045);
+    ctx.fillStyle = ink; ctx.font = 'italic 36px Georgia, serif';
+    ctx.fillText("Spend the time you have left", SHARE.width / 2, 1235);
+    ctx.fillText("on the people in it.", SHARE.width / 2, 1285);
     return canvas;
-  }
-  function weeksLeftHeadline() {
-    return `${headlineCount().toLocaleString()} ${state.unit} left`;
   }
 
   $("save-img").addEventListener("click", () => {
     try {
-      const canvas = drawShareImage();
-      canvas.toBlob((blob) => {
+      drawShareImage().toBlob((blob) => {
         if (!blob) { $("share-status").textContent = "Could not build the image."; return; }
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -470,19 +500,13 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         $("share-status").textContent = "Saved a 1080×1350 image.";
       }, "image/png");
-    } catch (err) {
-      $("share-status").textContent = "Could not build the image.";
-    }
+    } catch { $("share-status").textContent = "Could not build the image."; }
   });
-
   $("copy-link").addEventListener("click", () => {
-    const url = location.href;
     const done = () => { $("share-status").textContent = "Link copied — it holds your exact view."; };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done).catch(() => { $("share-status").textContent = "Copy this URL from the address bar."; });
-    } else {
-      $("share-status").textContent = "Copy this URL from the address bar.";
-    }
+      navigator.clipboard.writeText(location.href).then(done).catch(() => { $("share-status").textContent = "Copy this URL from the address bar."; });
+    } else { $("share-status").textContent = "Copy this URL from the address bar."; }
   });
 
   // ── reveal animation ──────────────────────────────────────────────────────────
@@ -495,8 +519,16 @@
     els.forEach((e) => io.observe(e));
   }
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
-  render();
+  // ── boot ──────────────────────────────────────────────────────────────────────
+  buildChild(); buildParents(); buildFriends(); buildPartner(); buildFacts();
+  function firstPaint(intro) {
+    updateLife();
+    updateChild(intro); updateParents(intro); updateFriends(intro); updatePartner(intro);
+    FACTS.forEach((f) => updateFact(f, intro));
+    syncURL();
+  }
+  firstPaint(true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => firstPaint(false));
   setupReveal();
 </script>
 </body>
