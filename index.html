@@ -85,10 +85,12 @@
   .reveal { opacity: 0; transform: translateY(12px); transition: opacity .55s ease, transform .55s ease; }
   .reveal.in { opacity: 1; transform: none; }
   @keyframes din { from { opacity: 0; transform: scale(.5); } }
-  body.anim .dots.intro circle { animation: din .45s ease backwards; }
+  body.anim .dots.intro circle, body.anim .dots.intro .ico { animation: din .45s ease backwards; }
+  .dots .x { stroke: #c0392b; stroke-width: 2.4; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) { .dots .x { stroke: #ef6a5a; } }
   @media (prefers-reduced-motion: reduce) {
     .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-    body.anim .dots.intro circle { animation: none !important; }
+    body.anim .dots.intro circle, body.anim .dots.intro .ico { animation: none !important; }
   }
 </style>
 </head>
@@ -182,36 +184,41 @@
     history.replaceState(null, "", q ? "?" + q : location.pathname);
   }
 
-  // ── dot grids ─────────────────────────────────────────────────────────────
-  function dotSvg(total, spentCount, intro) {
-    const cols = 20, step = 12, r = 4;
-    const t = Math.max(0, Math.min(total, 600));
-    const rows = Math.ceil(t / cols) || 1;
-    const w = cols * step, h = rows * step;
-    const ink = cssVar("--dot-spent", "#5b5249");
-    let dots = "";
-    for (let i = 0; i < t; i++) {
-      const cx = (i % cols) * step + r + 1, cy = Math.floor(i / cols) * step + r + 1;
-      const spent = spentCount != null && i < spentCount;
-      const op = spent ? 0.15 : 0.9; // faded = already spent, solid = remaining
-      const style = intro ? ` style="animation-delay:${(i % 60) * 10}ms"` : "";
-      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ink}" opacity="${op}"${style}/>`;
-    }
-    return `<svg class="dots${intro ? " intro" : ""}" viewBox="0 0 ${w + 2} ${h + 2}" preserveAspectRatio="xMinYMin meet" role="img">${dots}</svg>`;
-  }
+  // ── emoji icon grid (Wait-But-Why style: consumed ones crossed out) ─────────
   const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
-  function smartDots(count, unit, plural, intro, maxDots = 120) {
-    count = Math.max(0, Math.round(count));
+  // total/spent are in the SAME unit; hero shows remaining = total − spent.
+  function iconGrid(emoji, total, spent, unit, plural, intro, maxIcons = 100) {
+    total = Math.max(0, Math.round(total));
+    spent = Math.max(0, Math.min(Math.round(spent), total));
     let per = 1;
-    for (const s of STEPS) { per = s; if (Math.ceil(count / s) <= maxDots) break; }
-    const legend = count === 0 ? "none left"
-      : per === 1 ? `each dot = one ${unit}`
-      : `each dot = ${per.toLocaleString()} ${plural || unit + "s"}`;
-    return { svg: dotSvg(Math.ceil(count / per), null, intro), legend };
+    for (const s of STEPS) { per = s; if (Math.ceil(total / per) <= maxIcons) break; }
+    const icons = Math.ceil(total / per) || 0;
+    const spentIcons = Math.min(icons, Math.round(spent / per));
+    const cols = 10, cell = 30, fs = 21;
+    const rows = Math.ceil(icons / cols) || 1;
+    const w = cols * cell, h = rows * cell;
+    let out = "";
+    for (let i = 0; i < icons; i++) {
+      const cx = (i % cols) * cell, cy = Math.floor(i / cols) * cell;
+      const tx = cx + cell / 2, ty = cy + fs + (cell - fs) / 2 - 3;
+      const sp = i < spentIcons;
+      const delay = intro ? ` style="animation-delay:${(i % 50) * 12}ms"` : "";
+      out += `<text class="ico" x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" opacity="${sp ? 0.4 : 1}"${delay}>${emoji}</text>`;
+      if (sp) {
+        const a = cx + 5, b = cy + 5, c = cx + cell - 5, d = cy + cell - 5;
+        out += `<line class="x" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><line class="x" x1="${c}" y1="${b}" x2="${a}" y2="${d}"/>`;
+      }
+    }
+    const legend = total === 0 ? "none left"
+      : per === 1 ? `each ${emoji} = one ${unit} · ✗ = already spent`
+      : `each ${emoji} = ${per.toLocaleString()} ${plural} · ✗ = already spent`;
+    return {
+      remaining: total - spent,
+      svg: `<svg class="dots${intro ? " intro" : ""}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet" role="img">${out}</svg>`,
+      legend,
+    };
   }
-  // Uniform people grid: 100 dots, faded = already behind you, solid = remaining.
-  function pctGrid(pctSpent, intro) { return dotSvg(100, clampPct(pctSpent), intro); }
-  function setDots(id, svg, legend) { $(id).innerHTML = svg + `<p class="legend-cap">${legend}</p>`; }
+  function setGrid(id, g) { $(id).innerHTML = g.svg + `<p class="legend-cap">${g.legend}</p>`; }
 
   // ── Module 1 ────────────────────────────────────────────────────────────────
   function setUnit(u) {
@@ -284,9 +291,10 @@
   }
   function updateChild(intro) {
     const k = state.kids[0], pct = childPctSpent();
-    $("child-wk").textContent = weekendsLeft(k).toLocaleString();
+    const g = iconGrid("🧒", 18 * 52, k.age * 52, "weekend", "weekends", intro);
+    $("child-wk").textContent = g.remaining.toLocaleString();
     $("child-cap").innerHTML = `<strong>${pct}%</strong> of your in-person time with them is already spent. Assuming they leave home at 18.`;
-    setDots("child-dots", pctGrid(pct, intro), "each dot = 1% of your in-person time · faded dots are already spent");
+    setGrid("child-dots", g);
     $("kid-age-val").textContent = k.age;
     document.querySelectorAll("#child-toggle button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.preset === k.preset)));
@@ -308,10 +316,10 @@
   }
   function updateParents(intro) {
     const p = state.parents;
-    const days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
-    $("par-hero").textContent = days.toLocaleString();
+    const g = iconGrid("🧓", p.lifeExp * p.daysPerYear, p.age * p.daysPerYear, "day", "days", intro);
+    $("par-hero").textContent = g.remaining.toLocaleString();
     $("par-sub").textContent = `Seeing them about ${Math.round(p.daysPerYear)} days a year, to age ${p.lifeExp}.`;
-    setDots("par-dots", pctGrid(100 * p.age / p.lifeExp, intro), "each dot = 1% of their life · faded dots are already behind them");
+    setGrid("par-dots", g);
     $("par-age-val").textContent = p.age; $("par-days-val").textContent = p.daysPerYear;
   }
 
@@ -329,10 +337,10 @@
   }
   function updateFriends(intro) {
     const f = state.friends;
-    const meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
-    $("fr-hero").textContent = meets.toLocaleString();
+    const g = iconGrid("🧑‍🤝‍🧑", f.horizon * f.meetupsPerYear, state.age * f.meetupsPerYear, "meet-up", "meet-ups", intro);
+    $("fr-hero").textContent = g.remaining.toLocaleString();
     $("fr-sub").textContent = `Meeting about ${Math.round(f.meetupsPerYear)} times a year.`;
-    setDots("fr-dots", pctGrid(100 * state.age / f.horizon, intro), "each dot = 1% of your shared time · faded dots are already behind you");
+    setGrid("fr-dots", g);
     $("fr-meet-val").textContent = f.meetupsPerYear;
   }
 
@@ -350,30 +358,36 @@
   }
   function updatePartner(intro) {
     const pt = state.partner;
-    const yrs = Math.round(yearsLeft(state.age, pt.horizon));
-    $("pt-hero").textContent = yrs.toLocaleString();
+    const g = iconGrid("❤️", pt.horizon, state.age, "year", "years", intro);
+    $("pt-hero").textContent = g.remaining.toLocaleString();
     $("pt-sub").textContent = `To a shared age of ${pt.horizon}.`;
-    setDots("pt-dots", pctGrid(100 * state.age / pt.horizon, intro), "each dot = 1% of your shared time · faded dots are already behind you");
+    setGrid("pt-dots", g);
     $("pt-horizon-val").textContent = pt.horizon;
   }
 
   // ── Module 3 fun facts (kid-correlated Christmas/summers removed) ────────────
+  // Each fact: total + spent in the same unit (so consumed icons cross out);
+  // hero shows remaining = total − spent.
   const FACTS = [
-    { key: "stories", emoji: "📖", title: "Bedtime stories", editable: "storiesPerWeek", per: "a week", range: [0, 14, 1],
+    { key: "stories", emoji: "📚", title: "Bedtime stories", editable: "storiesPerWeek", per: "a week", range: [0, 14, 1],
       unit: "story", plural: "stories",
-      count: () => untilLeaveHomeCount(state.facts.storiesPerWeek * 52, state.kids[0].age, 12),
+      total: () => state.facts.storiesPerWeek * 52 * 12,
+      spent: () => state.facts.storiesPerWeek * 52 * Math.min(state.kids[0].age, 12),
       assume: () => `${state.facts.storiesPerWeek} a week, until they're 12.` },
     { key: "lunches", emoji: "🍜", title: "Sunday lunches with your parents", editable: "lunchesPerYear", per: "a year", range: [0, 104, 1],
       unit: "lunch", plural: "lunches",
-      count: () => funFactCount(state.facts.lunchesPerYear, state.parents.age, state.parents.lifeExp),
+      total: () => state.facts.lunchesPerYear * state.parents.lifeExp,
+      spent: () => state.facts.lunchesPerYear * state.parents.age,
       assume: () => `${state.facts.lunchesPerYear} a year, while your parents are around.` },
     { key: "rewatch", emoji: "📺", title: "Full re-watches of Friends",
       unit: "re-watch", plural: "re-watches",
-      count: () => Math.floor(yearsLeft(state.age, state.lifeExp) * 365 / 236),
+      total: () => Math.floor(state.lifeExp * 365 / 236),
+      spent: () => Math.floor(state.age * 365 / 236),
       assume: () => "236 episodes, one a day." },
     { key: "pizza", emoji: "🍕", title: "Friday-night pizzas", editable: "pizzasPerWeek", per: "a week", range: [0, 7, 1],
       unit: "pizza", plural: "pizzas",
-      count: () => funFactCount(state.facts.pizzasPerWeek * 52, state.age, state.lifeExp),
+      total: () => state.facts.pizzasPerWeek * 52 * state.lifeExp,
+      spent: () => state.facts.pizzasPerWeek * 52 * state.age,
       assume: () => `${state.facts.pizzasPerWeek} a week for the rest of your life.` },
   ];
   const factByKey = (k) => FACTS.find((f) => f.key === k);
@@ -398,11 +412,10 @@
     }).join("");
   }
   function updateFact(f, intro) {
-    const c = f.count();
-    $(`f-${f.key}-num`).textContent = Math.round(c).toLocaleString();
+    const g = iconGrid(f.emoji, f.total(), f.spent(), f.unit, f.plural, intro);
+    $(`f-${f.key}-num`).textContent = g.remaining.toLocaleString();
     $(`f-${f.key}-sub`).textContent = f.assume();
-    const d = smartDots(c, f.unit, f.plural, intro);
-    setDots(`f-${f.key}-dots`, d.svg, d.legend);
+    setGrid(`f-${f.key}-dots`, g);
     if (f.editable) $(`f-${f.key}-val`).textContent = state.facts[f.editable];
   }
 
