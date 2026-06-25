@@ -122,7 +122,18 @@ export const DEFAULT_STATE = {
     { name: "", age: 3,   leaveAge: 18, visitDays: 10, preset: "stay-home" },
     { name: "", age: 1.5, leaveAge: 18, visitDays: 10, preset: "stay-home" },
   ],
+  // Module 2 tracks (Spec 3) — additive to the locked schema.
+  parents: { age: 68, lifeExp: 85, daysPerYear: 10 },
+  friends: { meetupsPerYear: 12, horizon: 85 },
+  partner: { horizon: 85, daysPerYear: 300 },
 };
+
+// Weekends still at home with a child before they leave (§4.3).
+export function weekendsLeft(kid = {}, opts = {}) {
+  const age = clamp(kid.age, 0, 18, 0);
+  const leaveAge = clamp(kid.leaveAge ?? 18, 0, 18, 18);
+  return Math.round(Math.max(0, leaveAge - age) * 52);
+}
 
 function fmtNum(n) {
   const x = num(n, 0);
@@ -152,6 +163,12 @@ export function encodeState(model = {}) {
       Math.max(0, PRESET_LIST.indexOf(k.preset)),
     ].join("~"));
   });
+  const pr = m.parents;
+  if (pr) p.set("pr", [fmtNum(pr.age), fmtNum(pr.lifeExp), fmtNum(pr.daysPerYear)].join("~"));
+  const fr = m.friends;
+  if (fr) p.set("fr", [fmtNum(fr.meetupsPerYear), fmtNum(fr.horizon)].join("~"));
+  const pt = m.partner;
+  if (pt) p.set("pt", [fmtNum(pt.horizon), fmtNum(pt.daysPerYear)].join("~"));
   return p.toString();
 }
 
@@ -168,6 +185,9 @@ export function decodeState(query = "") {
     lifeExp: DEFAULT_STATE.lifeExp,
     unit: DEFAULT_STATE.unit,
     kids: DEFAULT_STATE.kids.map((k) => ({ ...k })),
+    parents: { ...DEFAULT_STATE.parents },
+    friends: { ...DEFAULT_STATE.friends },
+    partner: { ...DEFAULT_STATE.partner },
   };
   if (p.has("a")) m.age = clamp(p.get("a"), 0, 120, DEFAULT_STATE.age);
   if (p.has("le")) m.lifeExp = clamp(p.get("le"), 1, 120, DEFAULT_STATE.lifeExp);
@@ -185,6 +205,29 @@ export function decodeState(query = "") {
     });
   }
   if (kids.length) m.kids = kids;
+
+  if (p.has("pr")) {
+    const [a, le, d] = String(p.get("pr")).split("~");
+    m.parents = {
+      age: clamp(a, 0, 120, DEFAULT_STATE.parents.age),
+      lifeExp: clamp(le, 1, 120, DEFAULT_STATE.parents.lifeExp),
+      daysPerYear: clamp(d, 0, 365, DEFAULT_STATE.parents.daysPerYear),
+    };
+  }
+  if (p.has("fr")) {
+    const [mpy, h] = String(p.get("fr")).split("~");
+    m.friends = {
+      meetupsPerYear: clamp(mpy, 0, 365, DEFAULT_STATE.friends.meetupsPerYear),
+      horizon: clamp(h, 1, 120, DEFAULT_STATE.friends.horizon),
+    };
+  }
+  if (p.has("pt")) {
+    const [h, d] = String(p.get("pt")).split("~");
+    m.partner = {
+      horizon: clamp(h, 1, 120, DEFAULT_STATE.partner.horizon),
+      daysPerYear: clamp(d, 0, 366, DEFAULT_STATE.partner.daysPerYear),
+    };
+  }
   return m;
 }
 

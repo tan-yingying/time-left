@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Time Left — for the years that matter</title>
 <style>
-  /* Editorial display face, self-hosted (no external network) */
   @font-face {
     font-family: "Playfair Display";
     src: url("./fonts/playfair.ttf") format("truetype");
@@ -14,48 +13,30 @@
   }
 
   :root {
-    --bg: #faf7f2;
-    --ink: #23201c;
-    --muted: #6f675d;
-    --line: #e7e0d5;
-    --card: #fffdf9;
-    --amber: #e8920c;           /* warm amber accent */
-    --amber-soft: #f6b65340;
-    --dot-spent: #5b5249;
-    --dot-remain: #5b524926;    /* ~15% opacity */
-    --tint: #e8920c14;
+    --bg: #faf7f2; --ink: #23201c; --muted: #6f675d; --line: #e7e0d5;
+    --card: #fffdf9; --sub: #f4efe6; --amber: #e8920c;
+    --dot-spent: #5b5249; --tint: #e8920c14;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16140f;
-      --ink: #f1ece2;
-      --muted: #a59d8f;
-      --line: #2e2a22;
-      --card: #1d1a14;
-      --amber: #f5a623;
-      --amber-soft: #f5a62340;
-      --dot-spent: #cfc6b6;
-      --dot-remain: #cfc6b626;
-      --tint: #f5a62318;
+      --bg: #16140f; --ink: #f1ece2; --muted: #a59d8f; --line: #2e2a22;
+      --card: #1d1a14; --sub: #221e17; --amber: #f5a623;
+      --dot-spent: #cfc6b6; --tint: #f5a62318;
     }
   }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    background: var(--bg);
-    color: var(--ink);
+    background: var(--bg); color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+    line-height: 1.5; -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 80px; }
 
   .display {
     font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-    font-weight: 700;
-    line-height: 1.04;
-    letter-spacing: -0.01em;
+    font-weight: 700; line-height: 1.04; letter-spacing: -0.01em;
   }
 
   header { text-align: center; margin-bottom: 8px; }
@@ -64,42 +45,54 @@
   .subtitle { color: var(--muted); font-style: italic; margin: 6px 0 0; font-size: 17px; }
 
   section.module {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 22px 18px;
-    margin-top: 22px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 22px 18px; margin-top: 22px;
   }
   .eyebrow {
     text-transform: uppercase; letter-spacing: 0.14em;
-    font-size: 12px; color: var(--amber); font-weight: 700; margin: 0 0 4px;
+    font-size: 12px; color: var(--amber); font-weight: 700; margin: 0 0 12px;
   }
-  .hero {
-    font-size: clamp(40px, 13vw, 76px);
-    margin: 2px 0 2px;
-  }
+  .hero { font-size: clamp(36px, 11vw, 64px); margin: 2px 0; }
   .hero .num { color: var(--amber); }
-  .hero-sub { color: var(--muted); margin: 0 0 16px; font-size: 16px; }
+  .hero-sub { color: var(--muted); margin: 2px 0 14px; font-size: 15px; }
 
-  .controls { display: grid; gap: 16px; margin-top: 10px; }
+  .controls { display: grid; gap: 14px; }
   .ctrl label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
   .ctrl .val { color: var(--ink); font-weight: 600; }
   input[type=range] { width: 100%; accent-color: var(--amber); }
+  input[type=text] {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 15px;
+  }
 
-  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .self { margin-bottom: 18px; }
+
+  .toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
   .toggle button {
     border: 0; background: transparent; color: var(--muted);
-    padding: 8px 16px; font-size: 14px; cursor: pointer; font-weight: 600;
+    padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 600;
   }
   .toggle button[aria-pressed="true"] { background: var(--amber); color: #fff; }
 
-  canvas#lifegrid { width: 100%; height: auto; display: block; margin: 18px 0 4px; border-radius: 10px; }
-
+  canvas#lifegrid { width: 100%; height: auto; display: block; margin: 16px 0 4px; border-radius: 10px; }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
   .legend .spent { background: var(--dot-spent); }
   .legend .remain { background: var(--dot-spent); opacity: 0.15; }
   .legend .now { background: var(--amber); }
+
+  .track { background: var(--sub); border-radius: 14px; padding: 16px 14px; margin-top: 14px; }
+  .track h3 { margin: 0 0 2px; font-size: 14px; letter-spacing: 0.02em; }
+  .track .hero { font-size: clamp(30px, 9vw, 48px); }
+  .track .dots { width: 100%; height: auto; display: block; margin: 8px 0 12px; }
+  .track .controls { margin-top: 10px; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .ghost {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .ghost.amber { border-color: var(--amber); color: var(--amber); }
 
   .stub { color: var(--muted); font-style: italic; }
   footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
@@ -115,24 +108,10 @@
 
   <!-- Module 1: your life in weeks -->
   <section class="module" id="module-life" aria-labelledby="m1-hero">
-    <p class="eyebrow">Your life</p>
-    <h2 class="hero display" id="m1-hero"><span class="num" id="m1-count">—</span> <span id="m1-unit">weeks</span> left</h2>
-    <p class="hero-sub" id="m1-sub">Each dot is one week. The amber dot is right now.</p>
+    <p class="eyebrow">You</p>
 
-    <div class="toggle" role="group" aria-label="Time unit">
-      <button data-unit="weeks"  aria-pressed="true">Weeks</button>
-      <button data-unit="months" aria-pressed="false">Months</button>
-      <button data-unit="years"  aria-pressed="false">Years</button>
-    </div>
-
-    <canvas id="lifegrid" aria-label="Life in weeks grid"></canvas>
-    <div class="legend">
-      <span><i class="spent"></i>lived</span>
-      <span><i class="remain"></i>still ahead</span>
-      <span><i class="now"></i>now</span>
-    </div>
-
-    <div class="controls">
+    <!-- Sliders moved to the TOP: set yourself first, everything below reacts -->
+    <div class="controls self">
       <div class="ctrl">
         <label>Your age now: <span class="val" id="age-val">37</span></label>
         <input type="range" id="age" min="0" max="100" step="1" value="37" />
@@ -142,15 +121,37 @@
         <input type="range" id="lifeExp" min="70" max="100" step="1" value="85" />
       </div>
     </div>
+
+    <h2 class="hero display" id="m1-hero"><span class="num" id="m1-count">—</span> <span id="m1-unit">weeks</span> left</h2>
+    <p class="hero-sub">Each dot is one week. The amber dot is right now.</p>
+    <div class="toggle" role="group" aria-label="Time unit">
+      <button data-unit="weeks"  aria-pressed="true">Weeks</button>
+      <button data-unit="months" aria-pressed="false">Months</button>
+      <button data-unit="years"  aria-pressed="false">Years</button>
+    </div>
+    <canvas id="lifegrid" aria-label="Life in weeks grid"></canvas>
+    <div class="legend">
+      <span><i class="spent"></i>lived</span>
+      <span><i class="remain"></i>still ahead</span>
+      <span><i class="now"></i>now</span>
+    </div>
   </section>
 
-  <!-- Module 2 & 3 stubbed for later specs -->
-  <section class="module" id="module-people" aria-labelledby="m2-hero">
-    <p class="eyebrow">The people</p>
-    <h2 class="hero display" id="m2-hero">Coming next</h2>
-    <p class="stub">Kids, parents, friends, partner — the time you have left with each.</p>
+  <!-- Module 2: the people -->
+  <section class="module" id="module-people" aria-labelledby="m2-label">
+    <p class="eyebrow" id="m2-label">The people</p>
+
+    <div id="kids-tracks"></div>
+    <div class="btn-row">
+      <button class="ghost amber" id="add-kid">+ Add a child</button>
+    </div>
+
+    <div class="track" id="track-parents"></div>
+    <div class="track" id="track-friends"></div>
+    <div class="track" id="track-partner"></div>
   </section>
 
+  <!-- Module 3 stub (Spec 4) -->
   <section class="module" id="module-facts" aria-labelledby="m3-hero">
     <p class="eyebrow">The little things</p>
     <h2 class="hero display" id="m3-hero">Coming next</h2>
@@ -164,7 +165,10 @@
 </div>
 
 <script type="module">
-  import { decodeState, encodeState, lifeWeeks } from "./time.mjs";
+  import {
+    decodeState, encodeState, lifeWeeks, pctUsed, weekendsLeft,
+    daysRemaining, PRESET_LIST,
+  } from "./time.mjs";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let state = decodeState(window.location.search);
@@ -174,6 +178,15 @@
   ageEl.value = Math.round(state.age);
   leEl.value = Math.round(state.lifeExp);
 
+  const cssVar = (n, fb) =>
+    (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb);
+
+  function syncURL() {
+    const q = encodeState(state);
+    history.replaceState(null, "", q ? "?" + q : location.pathname);
+  }
+
+  // ── unit toggle (Module 1) ─────────────────────────────────────────────────
   function setUnit(u) {
     state.unit = u;
     document.querySelectorAll(".toggle button").forEach((b) =>
@@ -190,31 +203,23 @@
 
   function drawGrid() {
     const { weeksTotal, weeksLived } = lifeWeeks({ age: state.age, lifeExp: state.lifeExp });
-    const cols = 52;
-    const rows = Math.ceil(weeksTotal / cols);
+    const cols = 52, rows = Math.ceil(weeksTotal / cols);
     const canvas = $("lifegrid");
     const dpr = window.devicePixelRatio || 1;
     const cssW = canvas.clientWidth || 320;
-    const gap = 2;
-    const cell = (cssW - gap * (cols - 1)) / cols;
+    const gap = 2, cell = (cssW - gap * (cols - 1)) / cols;
     const r = Math.max(1.2, cell / 2 - 0.4);
     const cssH = rows * cell + (rows - 1) * gap;
-
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     canvas.style.height = cssH + "px";
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
-
-    const css = getComputedStyle(document.documentElement);
-    const spent = css.getPropertyValue("--dot-spent").trim() || "#5b5249";
-    const amber = css.getPropertyValue("--amber").trim() || "#e8920c";
-
+    const spent = cssVar("--dot-spent", "#5b5249"), amber = cssVar("--amber", "#e8920c");
     for (let i = 0; i < weeksTotal; i++) {
       const col = i % cols, row = Math.floor(i / cols);
-      const cx = col * (cell + gap) + cell / 2;
-      const cy = row * (cell + gap) + cell / 2;
+      const cx = col * (cell + gap) + cell / 2, cy = row * (cell + gap) + cell / 2;
       const isNow = i === Math.min(weeksLived, weeksTotal - 1);
       ctx.beginPath();
       ctx.globalAlpha = isNow ? 1 : (i < weeksLived ? 0.95 : 0.15);
@@ -225,6 +230,111 @@
     ctx.globalAlpha = 1;
   }
 
+  // ── SVG dot grid (relationship tracks) ─────────────────────────────────────
+  function svgDots(filled, total, opts = {}) {
+    const cols = opts.cols || 20;
+    const total_ = Math.max(1, Math.min(total, 400));
+    const filled_ = Math.max(0, Math.min(filled, total_));
+    const rows = Math.ceil(total_ / cols);
+    const step = 12, r = 4;
+    const w = cols * step, h = rows * step;
+    const amber = cssVar("--amber", "#e8920c"), ink = cssVar("--dot-spent", "#5b5249");
+    let dots = "";
+    for (let i = 0; i < total_; i++) {
+      const cx = (i % cols) * step + r + 1, cy = Math.floor(i / cols) * step + r + 1;
+      const remaining = i >= filled_;
+      const fill = remaining ? amber : ink;
+      const op = remaining ? 0.9 : 0.18; // remaining time = bright amber; spent = faint
+      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" opacity="${op}"/>`;
+    }
+    return `<svg class="dots" viewBox="0 0 ${w + 2} ${h + 2}" role="img" aria-label="${opts.aria || ""}">${dots}</svg>`;
+  }
+
+  // ── Kids tracks (repeatable) ───────────────────────────────────────────────
+  function kidOpts(kid) {
+    return {
+      preset: kid.preset, childAge: kid.age, leaveAge: kid.leaveAge,
+      parentAgeNow: state.age, parentLifeExp: state.lifeExp,
+    };
+  }
+
+  function renderKids() {
+    const host = $("kids-tracks");
+    host.innerHTML = "";
+    state.kids.forEach((kid, i) => {
+      const wk = weekendsLeft(kid);
+      const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
+      const label = kid.name ? kid.name : `Child ${i + 1}`;
+      const presetBtns = PRESET_LIST.map((p) =>
+        `<button data-kid="${i}" data-preset="${p}" aria-pressed="${String(kid.preset === p)}">${p}</button>`).join("");
+      const div = document.createElement("div");
+      div.className = "track";
+      div.innerHTML = `
+        <div class="row">
+          <h3>${label}</h3>
+          ${state.kids.length > 1 ? `<button class="ghost" data-remove="${i}">remove</button>` : ""}
+        </div>
+        <h2 class="hero display"><span class="num">${wk.toLocaleString()}</span> weekends left at home</h2>
+        <p class="hero-sub"><strong>${pct}%</strong> of your in-person time with them is already spent.</p>
+        ${svgDots(pct, 100, { cols: 20, aria: `${pct}% of in-person time spent` })}
+        <div class="toggle" role="group" aria-label="Presence for ${label}">${presetBtns}</div>
+        <div class="controls">
+          <div class="ctrl"><label>Name (optional)</label>
+            <input type="text" data-kidname="${i}" value="${kid.name.replace(/"/g, "&quot;")}" placeholder="${label}" /></div>
+          <div class="ctrl"><label>Their age now: <span class="val">${kid.age}</span></label>
+            <input type="range" data-kidage="${i}" min="0" max="18" step="0.5" value="${kid.age}" /></div>
+          <div class="ctrl"><label>Leaves home at: <span class="val">${kid.leaveAge}</span></label>
+            <input type="range" data-kidleave="${i}" min="10" max="18" step="1" value="${kid.leaveAge}" /></div>
+        </div>`;
+      host.appendChild(div);
+    });
+  }
+
+  function renderParents() {
+    const p = state.parents;
+    const days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
+    $("track-parents").innerHTML = `
+      <h3>Your parents</h3>
+      <h2 class="hero display"><span class="num">${days.toLocaleString()}</span> more days together</h2>
+      <p class="hero-sub">Seeing them about ${Math.round(p.daysPerYear)} days a year.</p>
+      ${svgDots(0, Math.min(days, 200), { cols: 20, aria: `${days} days left with parents` })}
+      <div class="controls">
+        <div class="ctrl"><label>Their age now: <span class="val">${p.age}</span></label>
+          <input type="range" id="par-age" min="40" max="100" step="1" value="${p.age}" /></div>
+        <div class="ctrl"><label>Days you see them / year: <span class="val">${p.daysPerYear}</span></label>
+          <input type="range" id="par-days" min="0" max="120" step="1" value="${p.daysPerYear}" /></div>
+      </div>`;
+  }
+
+  function renderFriends() {
+    const f = state.friends;
+    const meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
+    $("track-friends").innerHTML = `
+      <h3>A close friend</h3>
+      <h2 class="hero display"><span class="num">${meets.toLocaleString()}</span> more times you'll meet</h2>
+      <p class="hero-sub">Meeting about ${Math.round(f.meetupsPerYear)} times a year.</p>
+      ${svgDots(0, Math.min(meets, 200), { cols: 20, aria: `${meets} meetups left` })}
+      <div class="controls">
+        <div class="ctrl"><label>Meetups / year: <span class="val">${f.meetupsPerYear}</span></label>
+          <input type="range" id="fr-meet" min="0" max="100" step="1" value="${f.meetupsPerYear}" /></div>
+      </div>`;
+  }
+
+  function renderPartner() {
+    const pt = state.partner;
+    const days = Math.round(daysRemaining(state.age, pt.horizon, pt.daysPerYear));
+    $("track-partner").innerHTML = `
+      <h3>Your partner</h3>
+      <h2 class="hero display"><span class="num">${days.toLocaleString()}</span> more days side by side</h2>
+      <p class="hero-sub">About ${Math.round(pt.daysPerYear)} days a year together, to a shared age of ${pt.horizon}.</p>
+      ${svgDots(0, Math.min(Math.round(days / 30), 200), { cols: 20, aria: `${days} days left with partner` })}
+      <div class="controls">
+        <div class="ctrl"><label>Days / year together: <span class="val">${pt.daysPerYear}</span></label>
+          <input type="range" id="pt-days" min="0" max="366" step="1" value="${pt.daysPerYear}" /></div>
+      </div>`;
+  }
+
+  // ── master render ──────────────────────────────────────────────────────────
   function render() {
     state.age = Number(ageEl.value);
     state.lifeExp = Number(leEl.value);
@@ -233,20 +343,88 @@
     $("m1-count").textContent = headlineCount().toLocaleString();
     $("m1-unit").textContent = state.unit;
     drawGrid();
-    const q = encodeState(state);
-    history.replaceState(null, "", q ? "?" + q : location.pathname);
+    renderKids();
+    renderParents();
+    renderFriends();
+    renderPartner();
+    syncURL();
   }
 
+  // ── events (delegated for dynamic content) ─────────────────────────────────
   ageEl.addEventListener("input", render);
   leEl.addEventListener("input", render);
-  document.querySelectorAll(".toggle button").forEach((b) =>
+  document.querySelectorAll(".toggle button[data-unit]").forEach((b) =>
     b.addEventListener("click", () => { setUnit(b.dataset.unit); render(); }));
   window.addEventListener("resize", drawGrid);
 
-  // Ensure the editorial face is applied before first paint of the grid sizing.
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(render);
+  $("add-kid").addEventListener("click", () => {
+    state.kids.push({ name: "", age: 5, leaveAge: 18, visitDays: 10, preset: "stay-home" });
+    render();
+  });
+
+  document.body.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.dataset.preset != null) {
+      state.kids[+t.dataset.kid].preset = t.dataset.preset; render();
+    } else if (t.dataset.remove != null) {
+      state.kids.splice(+t.dataset.remove, 1); render();
+    }
+  });
+  // Update one kid's hero/caption/dots in place (so dragging its slider isn't
+  // interrupted by an innerHTML rebuild of the kids container).
+  function updateKidLive(i, trackEl) {
+    const kid = state.kids[i];
+    const wk = weekendsLeft(kid);
+    const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
+    trackEl.querySelector(".hero .num").textContent = wk.toLocaleString();
+    trackEl.querySelector(".hero-sub").innerHTML =
+      `<strong>${pct}%</strong> of your in-person time with them is already spent.`;
+    const oldSvg = trackEl.querySelector(".dots");
+    if (oldSvg) oldSvg.outerHTML = svgDots(pct, 100, { cols: 20, aria: `${pct}% of in-person time spent` });
+    trackEl.querySelectorAll(".val").forEach((el) => {
+      const inp = el.parentElement.parentElement.querySelector("input[type=range]");
+      if (inp) el.textContent = inp.value;
+    });
+    syncURL();
   }
+
+  document.body.addEventListener("input", (e) => {
+    const t = e.target, d = t.dataset;
+    if (d.kidage != null) { state.kids[+d.kidage].age = Number(t.value); updateKidLive(+d.kidage, t.closest(".track")); }
+    else if (d.kidleave != null) { state.kids[+d.kidleave].leaveAge = Number(t.value); updateKidLive(+d.kidleave, t.closest(".track")); }
+    else if (d.kidname != null) { state.kids[+d.kidname].name = t.value; syncURL(); }
+    else if (t.id === "par-age" || t.id === "par-days") {
+      if (t.id === "par-age") state.parents.age = Number(t.value);
+      else state.parents.daysPerYear = Number(t.value);
+      const p = state.parents, days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
+      const tr = $("track-parents");
+      tr.querySelector(".hero .num").textContent = days.toLocaleString();
+      tr.querySelector(".hero-sub").textContent = `Seeing them about ${Math.round(p.daysPerYear)} days a year.`;
+      t.closest(".ctrl").querySelector(".val").textContent = t.value;
+      syncURL();
+    }
+    else if (t.id === "fr-meet") {
+      state.friends.meetupsPerYear = Number(t.value);
+      const f = state.friends, meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
+      const tr = $("track-friends");
+      tr.querySelector(".hero .num").textContent = meets.toLocaleString();
+      tr.querySelector(".hero-sub").textContent = `Meeting about ${Math.round(f.meetupsPerYear)} times a year.`;
+      t.closest(".ctrl").querySelector(".val").textContent = t.value;
+      syncURL();
+    }
+    else if (t.id === "pt-days") {
+      state.partner.daysPerYear = Number(t.value);
+      const pt = state.partner, days = Math.round(daysRemaining(state.age, pt.horizon, pt.daysPerYear));
+      const tr = $("track-partner");
+      tr.querySelector(".hero .num").textContent = days.toLocaleString();
+      tr.querySelector(".hero-sub").textContent =
+        `About ${Math.round(pt.daysPerYear)} days a year together, to a shared age of ${pt.horizon}.`;
+      t.closest(".ctrl").querySelector(".val").textContent = t.value;
+      syncURL();
+    }
+  });
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   render();
 </script>
 </body>

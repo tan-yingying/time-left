@@ -10,12 +10,21 @@ function approxKid(a, b) {
   assert.equal(a.preset, b.preset);
 }
 
+function approxObj(a, b, label) {
+  for (const key of Object.keys(b)) {
+    assert.ok(Math.abs(a[key] - b[key]) < 0.01, `${label}.${key}: ${a[key]} vs ${b[key]}`);
+  }
+}
+
 function approxState(a, b) {
   assert.ok(Math.abs(a.age - b.age) < 0.01, `age ${a.age} vs ${b.age}`);
   assert.ok(Math.abs(a.lifeExp - b.lifeExp) < 0.01, `lifeExp ${a.lifeExp} vs ${b.lifeExp}`);
   assert.equal(a.unit, b.unit);
   assert.equal(a.kids.length, b.kids.length);
   a.kids.forEach((k, i) => approxKid(k, b.kids[i]));
+  if (b.parents) approxObj(a.parents, b.parents, "parents");
+  if (b.friends) approxObj(a.friends, b.friends, "friends");
+  if (b.partner) approxObj(a.partner, b.partner, "partner");
 }
 
 test("round-trip: default demo state", () => {
@@ -31,6 +40,20 @@ test("round-trip: multiple kids + custom values", () => {
       { name: "Theo", age: 2.5,  leaveAge: 16, visitDays: 8,  preset: "childcare + work" },
       { name: "",     age: 0.25, leaveAge: 18, visitDays: 10, preset: "stay-home" },
     ],
+  };
+  approxState(decodeState(encodeState(m)), m);
+});
+
+test("round-trip: all four tracks (kids + parents + friends + partner)", () => {
+  const m = {
+    age: 44, lifeExp: 88, unit: "months",
+    kids: [
+      { name: "Mae", age: 6, leaveAge: 18, visitDays: 14, preset: "work-from-home" },
+      { name: "Jo",  age: 9, leaveAge: 17, visitDays: 6,  preset: "childcare + work" },
+    ],
+    parents: { age: 72, lifeExp: 86, daysPerYear: 8 },
+    friends: { meetupsPerYear: 18, horizon: 84 },
+    partner: { horizon: 90, daysPerYear: 320 },
   };
   approxState(decodeState(encodeState(m)), m);
 });
