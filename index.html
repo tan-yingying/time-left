@@ -142,9 +142,6 @@
     <p class="eyebrow" id="m2-label">The people</p>
 
     <div id="kids-tracks"></div>
-    <div class="btn-row">
-      <button class="ghost amber" id="add-kid">+ Add a child</button>
-    </div>
 
     <div class="track" id="track-parents"></div>
     <div class="track" id="track-friends"></div>
@@ -238,14 +235,15 @@
     const rows = Math.ceil(total_ / cols);
     const step = 12, r = 4;
     const w = cols * step, h = rows * step;
-    const amber = cssVar("--amber", "#e8920c"), ink = cssVar("--dot-spent", "#5b5249");
+    const ink = cssVar("--dot-spent", "#5b5249");
     let dots = "";
     for (let i = 0; i < total_; i++) {
       const cx = (i % cols) * step + r + 1, cy = Math.floor(i / cols) * step + r + 1;
       const remaining = i >= filled_;
-      const fill = remaining ? amber : ink;
-      const op = remaining ? 0.9 : 0.18; // remaining time = bright amber; spent = faint
-      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" opacity="${op}"/>`;
+      // Consistent with the life grid: muted ink for time, amber is reserved
+      // for the "now" dot only. Remaining = solid ink, spent = faint.
+      const op = remaining ? 0.9 : 0.15;
+      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ink}" opacity="${op}"/>`;
     }
     return `<svg class="dots" viewBox="0 0 ${w + 2} ${h + 2}" role="img" aria-label="${opts.aria || ""}">${dots}</svg>`;
   }
@@ -270,12 +268,10 @@
       const div = document.createElement("div");
       div.className = "track";
       div.innerHTML = `
-        <div class="row">
-          <h3>${label}</h3>
-          ${state.kids.length > 1 ? `<button class="ghost" data-remove="${i}">remove</button>` : ""}
-        </div>
+        <h3>${label}</h3>
         <h2 class="hero display"><span class="num">${wk.toLocaleString()}</span> weekends left at home</h2>
-        <p class="hero-sub"><strong>${pct}%</strong> of your in-person time with them is already spent.</p>
+        <p class="hero-sub"><strong>${pct}%</strong> of your in-person time with them is already spent.
+          Assuming they leave home at 18.</p>
         ${svgDots(pct, 100, { cols: 20, aria: `${pct}% of in-person time spent` })}
         <div class="toggle" role="group" aria-label="Presence for ${label}">${presetBtns}</div>
         <div class="controls">
@@ -283,8 +279,6 @@
             <input type="text" data-kidname="${i}" value="${kid.name.replace(/"/g, "&quot;")}" placeholder="${label}" /></div>
           <div class="ctrl"><label>Their age now: <span class="val">${kid.age}</span></label>
             <input type="range" data-kidage="${i}" min="0" max="18" step="0.5" value="${kid.age}" /></div>
-          <div class="ctrl"><label>Leaves home at: <span class="val">${kid.leaveAge}</span></label>
-            <input type="range" data-kidleave="${i}" min="10" max="18" step="1" value="${kid.leaveAge}" /></div>
         </div>`;
       host.appendChild(div);
     });
@@ -357,17 +351,10 @@
     b.addEventListener("click", () => { setUnit(b.dataset.unit); render(); }));
   window.addEventListener("resize", drawGrid);
 
-  $("add-kid").addEventListener("click", () => {
-    state.kids.push({ name: "", age: 5, leaveAge: 18, visitDays: 10, preset: "stay-home" });
-    render();
-  });
-
   document.body.addEventListener("click", (e) => {
     const t = e.target;
     if (t.dataset.preset != null) {
       state.kids[+t.dataset.kid].preset = t.dataset.preset; render();
-    } else if (t.dataset.remove != null) {
-      state.kids.splice(+t.dataset.remove, 1); render();
     }
   });
   // Update one kid's hero/caption/dots in place (so dragging its slider isn't
@@ -391,7 +378,6 @@
   document.body.addEventListener("input", (e) => {
     const t = e.target, d = t.dataset;
     if (d.kidage != null) { state.kids[+d.kidage].age = Number(t.value); updateKidLive(+d.kidage, t.closest(".track")); }
-    else if (d.kidleave != null) { state.kids[+d.kidleave].leaveAge = Number(t.value); updateKidLive(+d.kidleave, t.closest(".track")); }
     else if (d.kidname != null) { state.kids[+d.kidname].name = t.value; syncURL(); }
     else if (t.id === "par-age" || t.id === "par-days") {
       if (t.id === "par-age") state.parents.age = Number(t.value);

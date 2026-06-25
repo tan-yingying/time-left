@@ -119,8 +119,7 @@ export const DEFAULT_STATE = {
   lifeExp: 85,
   unit: "weeks",
   kids: [
-    { name: "", age: 3,   leaveAge: 18, visitDays: 10, preset: "stay-home" },
-    { name: "", age: 1.5, leaveAge: 18, visitDays: 10, preset: "stay-home" },
+    { name: "", age: 3, leaveAge: 18, visitDays: 10, preset: "stay-home" },
   ],
   // Module 2 tracks (Spec 3) — additive to the locked schema.
   parents: { age: 68, lifeExp: 85, daysPerYear: 10 },
