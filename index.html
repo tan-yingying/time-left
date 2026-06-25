@@ -8,23 +8,18 @@
   @font-face {
     font-family: "Playfair Display";
     src: url("./fonts/playfair.ttf") format("truetype");
-    font-weight: 400 900;
-    font-display: swap;
+    font-weight: 400 900; font-display: swap;
   }
-
   :root {
     --bg: #faf7f2; --ink: #23201c; --muted: #6f675d; --line: #e7e0d5;
-    --card: #fffdf9; --sub: #f4efe6; --amber: #e8920c;
-    --dot-spent: #5b5249; --tint: #e8920c14;
+    --card: #fffdf9; --sub: #f4efe6; --amber: #e8920c; --dot-spent: #5b5249;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #16140f; --ink: #f1ece2; --muted: #a59d8f; --line: #2e2a22;
-      --card: #1d1a14; --sub: #221e17; --amber: #f5a623;
-      --dot-spent: #cfc6b6; --tint: #f5a62318;
+      --card: #1d1a14; --sub: #221e17; --amber: #f5a623; --dot-spent: #cfc6b6;
     }
   }
-
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
@@ -33,12 +28,10 @@
     line-height: 1.5; -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 80px; }
-
   .display {
     font-family: "Playfair Display", Georgia, "Times New Roman", serif;
     font-weight: 700; line-height: 1.04; letter-spacing: -0.01em;
   }
-
   header { text-align: center; margin-bottom: 8px; }
   .brand { font-size: clamp(34px, 9vw, 56px); margin: 0; }
   .brand .accent { color: var(--amber); }
@@ -52,26 +45,19 @@
     text-transform: uppercase; letter-spacing: 0.14em;
     font-size: 12px; color: var(--amber); font-weight: 700; margin: 0 0 12px;
   }
-  .hero { font-size: clamp(36px, 11vw, 64px); margin: 2px 0; }
+  .hero { font-size: clamp(34px, 10vw, 60px); margin: 2px 0; }
   .hero .num { color: var(--amber); }
-  .hero-sub { color: var(--muted); margin: 2px 0 14px; font-size: 15px; }
+  .hero-sub { color: var(--muted); margin: 2px 0 12px; font-size: 15px; }
+  .legend-cap { color: var(--muted); font-size: 12px; margin: 4px 0 0; font-style: italic; }
 
   .controls { display: grid; gap: 14px; }
   .ctrl label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
   .ctrl .val { color: var(--ink); font-weight: 600; }
   input[type=range] { width: 100%; accent-color: var(--amber); }
-  input[type=text] {
-    width: 100%; padding: 8px 10px; border: 1px solid var(--line);
-    border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 15px;
-  }
-
   .self { margin-bottom: 18px; }
 
   .toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-  .toggle button {
-    border: 0; background: transparent; color: var(--muted);
-    padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 600;
-  }
+  .toggle button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 600; }
   .toggle button[aria-pressed="true"] { background: var(--amber); color: #fff; }
 
   canvas#lifegrid { width: 100%; height: auto; display: block; margin: 16px 0 4px; border-radius: 10px; }
@@ -81,22 +67,32 @@
   .legend .remain { background: var(--dot-spent); opacity: 0.15; }
   .legend .now { background: var(--amber); }
 
-  .track { background: var(--sub); border-radius: 14px; padding: 16px 14px; margin-top: 14px; }
-  .track h3 { margin: 0 0 2px; font-size: 14px; letter-spacing: 0.02em; }
-  .track .hero { font-size: clamp(30px, 9vw, 48px); }
-  .track .dots { width: 100%; height: auto; display: block; margin: 8px 0 12px; }
-  .track .controls { margin-top: 10px; }
-  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-  .ghost {
-    border: 1px solid var(--line); background: transparent; color: var(--ink);
-    border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .ghost.amber { border-color: var(--amber); color: var(--amber); }
+  .track, .fact { background: var(--sub); border-radius: 14px; padding: 16px 14px; margin-top: 14px; }
+  .track h3, .fact h3 { margin: 0 0 2px; font-size: 14px; letter-spacing: 0.02em; }
+  .dots { width: 100%; height: auto; display: block; margin: 8px 0 4px; max-height: 260px; }
+  .track .controls, .fact .controls { margin-top: 10px; }
+
+  .fact .emoji { font-size: 22px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .btn { border: 1px solid var(--amber); background: var(--amber); color: #fff; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn.secondary { background: transparent; color: var(--amber); }
+  .ladder { font-size: 13px; color: var(--muted); text-align: center; margin: 6px 0 0; line-height: 1.8; }
+  .ladder b { color: var(--ink); }
+  .reflect { text-align: center; font-style: italic; color: var(--ink); margin: 14px auto 0; max-width: 460px; font-size: 17px; }
 
   .stub { color: var(--muted); font-style: italic; }
-  footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
-  .privacy { max-width: 460px; margin: 8px auto 0; }
+  footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .privacy { max-width: 460px; margin: 12px auto 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .55s ease, transform .55s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @keyframes din { from { opacity: 0; transform: scale(.5); } }
+  body.anim .dots circle { animation: din .45s ease backwards; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    body.anim .dots circle { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -106,11 +102,9 @@
     <p class="subtitle">for the years that matter</p>
   </header>
 
-  <!-- Module 1: your life in weeks -->
-  <section class="module" id="module-life" aria-labelledby="m1-hero">
+  <!-- Module 1 -->
+  <section class="module reveal" id="module-life" aria-labelledby="m1-hero">
     <p class="eyebrow">You</p>
-
-    <!-- Sliders moved to the TOP: set yourself first, everything below reacts -->
     <div class="controls self">
       <div class="ctrl">
         <label>Your age now: <span class="val" id="age-val">37</span></label>
@@ -121,15 +115,14 @@
         <input type="range" id="lifeExp" min="70" max="100" step="1" value="85" />
       </div>
     </div>
-
     <h2 class="hero display" id="m1-hero"><span class="num" id="m1-count">—</span> <span id="m1-unit">weeks</span> left</h2>
-    <p class="hero-sub">Each dot is one week. The amber dot is right now.</p>
+    <p class="hero-sub">Each dot below is one week of your life. The amber dot is right now.</p>
     <div class="toggle" role="group" aria-label="Time unit">
       <button data-unit="weeks"  aria-pressed="true">Weeks</button>
       <button data-unit="months" aria-pressed="false">Months</button>
       <button data-unit="years"  aria-pressed="false">Years</button>
     </div>
-    <canvas id="lifegrid" aria-label="Life in weeks grid"></canvas>
+    <canvas id="lifegrid" aria-label="Your life in weeks. Filled dots are weeks lived; faint dots are weeks ahead; the amber dot is this week."></canvas>
     <div class="legend">
       <span><i class="spent"></i>lived</span>
       <span><i class="remain"></i>still ahead</span>
@@ -137,22 +130,32 @@
     </div>
   </section>
 
-  <!-- Module 2: the people -->
-  <section class="module" id="module-people" aria-labelledby="m2-label">
+  <!-- Module 2 -->
+  <section class="module reveal" id="module-people" aria-labelledby="m2-label">
     <p class="eyebrow" id="m2-label">The people</p>
-
-    <div id="kids-tracks"></div>
-
+    <div class="track" id="track-child"></div>
     <div class="track" id="track-parents"></div>
     <div class="track" id="track-friends"></div>
     <div class="track" id="track-partner"></div>
   </section>
 
-  <!-- Module 3 stub (Spec 4) -->
-  <section class="module" id="module-facts" aria-labelledby="m3-hero">
-    <p class="eyebrow">The little things</p>
-    <h2 class="hero display" id="m3-hero">Coming next</h2>
-    <p class="stub">Christmases, summers, bedtime stories — counted.</p>
+  <!-- Module 3 -->
+  <section class="module reveal" id="module-facts" aria-labelledby="m3-label">
+    <p class="eyebrow" id="m3-label">The little things</p>
+    <h2 class="hero display" id="m3-hero" style="font-size:clamp(26px,7vw,40px)">All the small times, counted</h2>
+    <div id="facts"></div>
+  </section>
+
+  <!-- Reflection footer -->
+  <section class="module reveal" id="module-reflect" aria-labelledby="reflect-label">
+    <p class="eyebrow" id="reflect-label">If you stayed home with them</p>
+    <p class="ladder" id="ladder"></p>
+    <p class="reflect">None of this is morbid. It's permission to spend the time you have left on the people in it.</p>
+    <div class="actions">
+      <button class="btn" id="save-img">Save as image</button>
+      <button class="btn secondary" id="copy-link">Copy link</button>
+    </div>
+    <p id="share-status" class="legend-cap" style="text-align:center" aria-live="polite"></p>
   </section>
 
   <footer>
@@ -163,39 +166,76 @@
 
 <script type="module">
   import {
-    decodeState, encodeState, lifeWeeks, pctUsed, weekendsLeft,
-    daysRemaining, PRESET_LIST,
+    decodeState, encodeState, lifeWeeks, pctUsed, weekendsLeft, daysRemaining,
+    yearsLeft, funFactCount, untilLeaveHomeCount, milestoneLadder,
+    createShareCanvas, SHARE, PRESET_LIST,
   } from "./time.mjs";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) document.body.classList.add("anim");
   let state = decodeState(window.location.search);
 
   const $ = (id) => document.getElementById(id);
   const ageEl = $("age"), leEl = $("lifeExp");
   ageEl.value = Math.round(state.age);
   leEl.value = Math.round(state.lifeExp);
-
-  const cssVar = (n, fb) =>
-    (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb);
+  const cssVar = (n, fb) => (getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function syncURL() {
     const q = encodeState(state);
     history.replaceState(null, "", q ? "?" + q : location.pathname);
   }
 
-  // ── unit toggle (Module 1) ─────────────────────────────────────────────────
+  // ── dot grids ───────────────────────────────────────────────────────────────
+  const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
+  function smartDots(count, unit, unitPlural, maxDots = 120) {
+    count = Math.max(0, Math.round(count));
+    let per = 1;
+    for (const s of STEPS) { per = s; if (Math.ceil(count / s) <= maxDots) break; }
+    const dotCount = Math.ceil(count / per);
+    const legend = count === 0 ? `none left`
+      : per === 1 ? `each dot = one ${unit}`
+      : `each dot = ${per.toLocaleString()} ${unitPlural || unit + "s"}`;
+    return { svg: dotSvg(dotCount, null), legend };
+  }
+
+  // 100-dot percentage grid (for the child's in-person time).
+  function pctDots(pct) {
+    const filled = Math.max(0, Math.min(100, Math.round(pct)));
+    return { svg: dotSvg(100, filled), legend: `each dot = 1% of your in-person time · faded dots are already spent` };
+  }
+
+  function dotSvg(total, spentCount) {
+    const cols = 20, step = 12, r = 4;
+    const t = Math.max(0, Math.min(total, 600));
+    const rows = Math.ceil(t / cols) || 1;
+    const w = cols * step, h = rows * step;
+    const ink = cssVar("--dot-spent", "#5b5249");
+    let dots = "";
+    for (let i = 0; i < t; i++) {
+      const cx = (i % cols) * step + r + 1, cy = Math.floor(i / cols) * step + r + 1;
+      const spent = spentCount != null && i < spentCount;
+      const op = spent ? 0.15 : 0.9;
+      const delay = (i % 60) * 10;
+      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ink}" opacity="${op}" style="animation-delay:${delay}ms"/>`;
+    }
+    return `<svg class="dots" viewBox="0 0 ${w + 2} ${h + 2}" preserveAspectRatio="xMinYMin meet" role="img">${dots}</svg>`;
+  }
+
+  // ── Module 1 ────────────────────────────────────────────────────────────────
   function setUnit(u) {
     state.unit = u;
-    document.querySelectorAll(".toggle button").forEach((b) =>
+    document.querySelectorAll(".toggle button[data-unit]").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.unit === u)));
   }
   setUnit(state.unit);
 
   function headlineCount() {
-    const yearsLeft = Math.max(0, state.lifeExp - state.age);
-    if (state.unit === "years") return Math.round(yearsLeft);
-    if (state.unit === "months") return Math.round(yearsLeft * 12);
-    return Math.round(yearsLeft * 52);
+    const y = yearsLeft(state.age, state.lifeExp);
+    if (state.unit === "years") return Math.round(y);
+    if (state.unit === "months") return Math.round(y * 12);
+    return Math.round(y * 52);
   }
 
   function drawGrid() {
@@ -207,12 +247,10 @@
     const gap = 2, cell = (cssW - gap * (cols - 1)) / cols;
     const r = Math.max(1.2, cell / 2 - 0.4);
     const cssH = rows * cell + (rows - 1) * gap;
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
     canvas.style.height = cssH + "px";
     const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cssW, cssH);
     const spent = cssVar("--dot-spent", "#5b5249"), amber = cssVar("--amber", "#e8920c");
     for (let i = 0; i < weeksTotal; i++) {
       const col = i % cols, row = Math.floor(i / cols);
@@ -221,130 +259,154 @@
       ctx.beginPath();
       ctx.globalAlpha = isNow ? 1 : (i < weeksLived ? 0.95 : 0.15);
       ctx.fillStyle = isNow ? amber : spent;
-      ctx.arc(cx, cy, isNow ? r + 0.8 : r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(cx, cy, isNow ? r + 0.8 : r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
-  // ── SVG dot grid (relationship tracks) ─────────────────────────────────────
-  function svgDots(filled, total, opts = {}) {
-    const cols = opts.cols || 20;
-    const total_ = Math.max(1, Math.min(total, 400));
-    const filled_ = Math.max(0, Math.min(filled, total_));
-    const rows = Math.ceil(total_ / cols);
-    const step = 12, r = 4;
-    const w = cols * step, h = rows * step;
-    const ink = cssVar("--dot-spent", "#5b5249");
-    let dots = "";
-    for (let i = 0; i < total_; i++) {
-      const cx = (i % cols) * step + r + 1, cy = Math.floor(i / cols) * step + r + 1;
-      const remaining = i >= filled_;
-      // Consistent with the life grid: muted ink for time, amber is reserved
-      // for the "now" dot only. Remaining = solid ink, spent = faint.
-      const op = remaining ? 0.9 : 0.15;
-      dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ink}" opacity="${op}"/>`;
-    }
-    return `<svg class="dots" viewBox="0 0 ${w + 2} ${h + 2}" role="img" aria-label="${opts.aria || ""}">${dots}</svg>`;
-  }
-
-  // ── Kids tracks (repeatable) ───────────────────────────────────────────────
+  // ── Module 2 tracks ─────────────────────────────────────────────────────────
   function kidOpts(kid) {
-    return {
-      preset: kid.preset, childAge: kid.age, leaveAge: kid.leaveAge,
-      parentAgeNow: state.age, parentLifeExp: state.lifeExp,
-    };
+    return { preset: kid.preset, childAge: kid.age, leaveAge: kid.leaveAge,
+      parentAgeNow: state.age, parentLifeExp: state.lifeExp };
   }
 
-  function renderKids() {
-    const host = $("kids-tracks");
-    host.innerHTML = "";
-    state.kids.forEach((kid, i) => {
-      const wk = weekendsLeft(kid);
-      const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
-      const label = kid.name ? kid.name : `Child ${i + 1}`;
-      const presetBtns = PRESET_LIST.map((p) =>
-        `<button data-kid="${i}" data-preset="${p}" aria-pressed="${String(kid.preset === p)}">${p}</button>`).join("");
-      const div = document.createElement("div");
-      div.className = "track";
-      div.innerHTML = `
-        <h3>${label}</h3>
-        <h2 class="hero display"><span class="num">${wk.toLocaleString()}</span> weekends left at home</h2>
-        <p class="hero-sub"><strong>${pct}%</strong> of your in-person time with them is already spent.
-          Assuming they leave home at 18.</p>
-        ${svgDots(pct, 100, { cols: 20, aria: `${pct}% of in-person time spent` })}
-        <div class="toggle" role="group" aria-label="Presence for ${label}">${presetBtns}</div>
-        <div class="controls">
-          <div class="ctrl"><label>Name (optional)</label>
-            <input type="text" data-kidname="${i}" value="${kid.name.replace(/"/g, "&quot;")}" placeholder="${label}" /></div>
-          <div class="ctrl"><label>Their age now: <span class="val">${kid.age}</span></label>
-            <input type="range" data-kidage="${i}" min="0" max="18" step="0.5" value="${kid.age}" /></div>
-        </div>`;
-      host.appendChild(div);
-    });
+  function renderChild() {
+    const kid = state.kids[0];
+    const wk = weekendsLeft(kid);
+    const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
+    const d = pctDots(pct);
+    const presetBtns = PRESET_LIST.map((p) =>
+      `<button data-preset="${p}" aria-pressed="${String(kid.preset === p)}">${p}</button>`).join("");
+    $("track-child").innerHTML = `
+      <h3>Your child</h3>
+      <h2 class="hero display"><span class="num">${wk.toLocaleString()}</span> weekends left at home</h2>
+      <p class="hero-sub"><strong>${pct}%</strong> of your in-person time with them is already spent.
+        Assuming they leave home at 18.</p>
+      <span class="sr-only">${pct}% of in-person time spent.</span>
+      ${d.svg}<p class="legend-cap">${d.legend}</p>
+      <div class="toggle" role="group" aria-label="Your time with them">${presetBtns}</div>
+      <div class="controls">
+        <div class="ctrl"><label>Their age now: <span class="val">${kid.age}</span></label>
+          <input type="range" id="kid-age" min="0" max="18" step="0.5" value="${kid.age}" /></div>
+      </div>`;
+  }
+
+  function trackHTML(id, title, count, unit, unitPlural, sub) {
+    const d = smartDots(count, unit, unitPlural);
+    return `<h3>${title}</h3>
+      <h2 class="hero display"><span class="num">${Math.round(count).toLocaleString()}</span> ${sub}</h2>
+      <span class="sr-only">${Math.round(count).toLocaleString()} ${unitPlural || unit + "s"} remaining.</span>
+      ${d.svg}<p class="legend-cap">${d.legend}</p>`;
   }
 
   function renderParents() {
     const p = state.parents;
     const days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
-    $("track-parents").innerHTML = `
-      <h3>Your parents</h3>
-      <h2 class="hero display"><span class="num">${days.toLocaleString()}</span> more days together</h2>
-      <p class="hero-sub">Seeing them about ${Math.round(p.daysPerYear)} days a year.</p>
-      ${svgDots(0, Math.min(days, 200), { cols: 20, aria: `${days} days left with parents` })}
-      <div class="controls">
-        <div class="ctrl"><label>Their age now: <span class="val">${p.age}</span></label>
-          <input type="range" id="par-age" min="40" max="100" step="1" value="${p.age}" /></div>
-        <div class="ctrl"><label>Days you see them / year: <span class="val">${p.daysPerYear}</span></label>
-          <input type="range" id="par-days" min="0" max="120" step="1" value="${p.daysPerYear}" /></div>
-      </div>`;
+    $("track-parents").innerHTML =
+      trackHTML("parents", "Your parents", days, "day", "days", "more days together") +
+      `<p class="hero-sub">Seeing them about ${Math.round(p.daysPerYear)} days a year, to age ${p.lifeExp}.</p>
+       <div class="controls">
+         <div class="ctrl"><label>Their age now: <span class="val">${p.age}</span></label>
+           <input type="range" id="par-age" min="40" max="100" step="1" value="${p.age}" /></div>
+         <div class="ctrl"><label>Days you see them / year: <span class="val">${p.daysPerYear}</span></label>
+           <input type="range" id="par-days" min="0" max="120" step="1" value="${p.daysPerYear}" /></div>
+       </div>`;
   }
 
   function renderFriends() {
     const f = state.friends;
     const meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
-    $("track-friends").innerHTML = `
-      <h3>A close friend</h3>
-      <h2 class="hero display"><span class="num">${meets.toLocaleString()}</span> more times you'll meet</h2>
-      <p class="hero-sub">Meeting about ${Math.round(f.meetupsPerYear)} times a year.</p>
-      ${svgDots(0, Math.min(meets, 200), { cols: 20, aria: `${meets} meetups left` })}
-      <div class="controls">
-        <div class="ctrl"><label>Meetups / year: <span class="val">${f.meetupsPerYear}</span></label>
-          <input type="range" id="fr-meet" min="0" max="100" step="1" value="${f.meetupsPerYear}" /></div>
-      </div>`;
+    $("track-friends").innerHTML =
+      trackHTML("friends", "A close friend", meets, "meet-up", "meet-ups", "more times you'll meet") +
+      `<p class="hero-sub">Meeting about ${Math.round(f.meetupsPerYear)} times a year.</p>
+       <div class="controls">
+         <div class="ctrl"><label>Times you meet / year: <span class="val">${f.meetupsPerYear}</span></label>
+           <input type="range" id="fr-meet" min="0" max="100" step="1" value="${f.meetupsPerYear}" /></div>
+       </div>`;
   }
 
   function renderPartner() {
     const pt = state.partner;
-    const days = Math.round(daysRemaining(state.age, pt.horizon, pt.daysPerYear));
-    $("track-partner").innerHTML = `
-      <h3>Your partner</h3>
-      <h2 class="hero display"><span class="num">${days.toLocaleString()}</span> more days side by side</h2>
-      <p class="hero-sub">About ${Math.round(pt.daysPerYear)} days a year together, to a shared age of ${pt.horizon}.</p>
-      ${svgDots(0, Math.min(Math.round(days / 30), 200), { cols: 20, aria: `${days} days left with partner` })}
-      <div class="controls">
-        <div class="ctrl"><label>Days / year together: <span class="val">${pt.daysPerYear}</span></label>
-          <input type="range" id="pt-days" min="0" max="366" step="1" value="${pt.daysPerYear}" /></div>
-      </div>`;
+    const yrs = Math.round(yearsLeft(state.age, pt.horizon));
+    $("track-partner").innerHTML =
+      trackHTML("partner", "Your partner", yrs, "year", "years", "more years side by side") +
+      `<p class="hero-sub">To a shared age of ${pt.horizon}.</p>
+       <div class="controls">
+         <div class="ctrl"><label>A shared age you'll reach: <span class="val">${pt.horizon}</span></label>
+           <input type="range" id="pt-horizon" min="50" max="100" step="1" value="${pt.horizon}" /></div>
+       </div>`;
   }
 
-  // ── master render ──────────────────────────────────────────────────────────
+  // ── Module 3 fun facts (all derived) ────────────────────────────────────────
+  function factList() {
+    const kid = state.kids[0], age = state.age, le = state.lifeExp;
+    const par = state.parents, fa = state.facts;
+    const storiesEndAge = 12; // bedtime stories until they're ~12
+    return [
+      { emoji: "🎄", title: "Christmas mornings at home",
+        count: untilLeaveHomeCount(1, kid.age, 18), unit: "Christmas", plural: "Christmases",
+        assume: "One a year, until they leave home at 18." },
+      { emoji: "☀️", title: "Summer holidays together",
+        count: untilLeaveHomeCount(1, kid.age, 18), unit: "summer", plural: "summers",
+        assume: "One summer a year, until they're 18." },
+      { emoji: "📖", title: "Bedtime stories", editable: "storiesPerWeek", per: "a week",
+        count: untilLeaveHomeCount(fa.storiesPerWeek * 52, kid.age, storiesEndAge), unit: "story", plural: "stories",
+        assume: `${fa.storiesPerWeek} a week, until they're ${storiesEndAge}.` },
+      { emoji: "🍜", title: "Sunday lunches with your parents", editable: "lunchesPerYear", per: "a year",
+        count: funFactCount(fa.lunchesPerYear, par.age, par.lifeExp), unit: "lunch", plural: "lunches",
+        assume: `${fa.lunchesPerYear} a year, while your parents are around.` },
+      { emoji: "📺", title: "Full re-watches of Friends",
+        count: Math.floor(yearsLeft(age, le) * 365 / 236), unit: "re-watch", plural: "re-watches",
+        assume: "236 episodes, one a day." },
+      { emoji: "🍕", title: "Friday-night pizzas", editable: "pizzasPerWeek", per: "a week",
+        count: funFactCount(fa.pizzasPerWeek * 52, age, le), unit: "pizza", plural: "pizzas",
+        assume: `${fa.pizzasPerWeek} a week for the rest of your life.` },
+    ];
+  }
+
+  const FACT_RANGE = { storiesPerWeek: [0, 14, 1], lunchesPerYear: [0, 104, 1], pizzasPerWeek: [0, 7, 1] };
+  function renderFacts() {
+    $("facts").innerHTML = factList().map((f) => {
+      const d = smartDots(f.count, f.unit, f.plural);
+      let ctrl = "";
+      if (f.editable) {
+        const [mn, mx, st] = FACT_RANGE[f.editable];
+        ctrl = `<div class="controls"><div class="ctrl">
+          <label>How often: <span class="val">${state.facts[f.editable]}</span> ${f.per}</label>
+          <input type="range" data-fact="${f.editable}" min="${mn}" max="${mx}" step="${st}" value="${state.facts[f.editable]}" />
+        </div></div>`;
+      }
+      return `<div class="fact">
+        <h3><span class="emoji">${f.emoji}</span> ${f.title}</h3>
+        <h2 class="hero display" style="font-size:clamp(28px,8vw,44px)"><span class="num">${Math.round(f.count).toLocaleString()}</span> left</h2>
+        <p class="hero-sub">${esc(f.assume)}</p>
+        <span class="sr-only">${Math.round(f.count).toLocaleString()} ${f.plural} remaining.</span>
+        ${d.svg}<p class="legend-cap">${d.legend}</p>
+        ${ctrl}
+      </div>`;
+    }).join("");
+  }
+
+  function renderLadder() {
+    const kid = state.kids[0];
+    const L = milestoneLadder({ ...kidOpts(kid), preset: "stay-home" });
+    $("ladder").innerHTML = [1, 3, 5, 12, 18].map((a) => `at ${a}: <b>${L[a]}%</b>`).join(" · ")
+      + "<br>(share of all your in-person time, if you'd stayed home with them)";
+  }
+
+  // ── master render ────────────────────────────────────────────────────────────
   function render() {
-    state.age = Number(ageEl.value);
-    state.lifeExp = Number(leEl.value);
-    $("age-val").textContent = state.age;
-    $("le-val").textContent = state.lifeExp;
+    state.age = Number(ageEl.value); state.lifeExp = Number(leEl.value);
+    $("age-val").textContent = state.age; $("le-val").textContent = state.lifeExp;
     $("m1-count").textContent = headlineCount().toLocaleString();
     $("m1-unit").textContent = state.unit;
     drawGrid();
-    renderKids();
-    renderParents();
-    renderFriends();
-    renderPartner();
+    renderChild(); renderParents(); renderFriends(); renderPartner();
+    renderFacts(); renderLadder();
     syncURL();
   }
 
-  // ── events (delegated for dynamic content) ─────────────────────────────────
+  // ── events ────────────────────────────────────────────────────────────────────
   ageEl.addEventListener("input", render);
   leEl.addEventListener("input", render);
   document.querySelectorAll(".toggle button[data-unit]").forEach((b) =>
@@ -352,66 +414,90 @@
   window.addEventListener("resize", drawGrid);
 
   document.body.addEventListener("click", (e) => {
-    const t = e.target;
-    if (t.dataset.preset != null) {
-      state.kids[+t.dataset.kid].preset = t.dataset.preset; render();
-    }
+    if (e.target.dataset.preset != null) { state.kids[0].preset = e.target.dataset.preset; render(); }
   });
-  // Update one kid's hero/caption/dots in place (so dragging its slider isn't
-  // interrupted by an innerHTML rebuild of the kids container).
-  function updateKidLive(i, trackEl) {
-    const kid = state.kids[i];
-    const wk = weekendsLeft(kid);
+  document.body.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id === "kid-age") { state.kids[0].age = Number(t.value); renderChild(); renderFacts(); renderLadder(); syncURL(); }
+    else if (t.id === "par-age") { state.parents.age = Number(t.value); renderParents(); renderFacts(); syncURL(); }
+    else if (t.id === "par-days") { state.parents.daysPerYear = Number(t.value); renderParents(); renderFacts(); syncURL(); }
+    else if (t.id === "fr-meet") { state.friends.meetupsPerYear = Number(t.value); renderFriends(); syncURL(); }
+    else if (t.id === "pt-horizon") { state.partner.horizon = Number(t.value); renderPartner(); syncURL(); }
+    else if (t.dataset.fact != null) { state.facts[t.dataset.fact] = Number(t.value); renderFacts(); syncURL(); }
+  });
+
+  // ── Save as image (1080×1350) ─────────────────────────────────────────────────
+  function drawShareImage() {
+    const canvas = createShareCanvas(() => document.createElement("canvas"));
+    const ctx = canvas.getContext("2d");
+    const bg = cssVar("--bg", "#faf7f2"), ink = cssVar("--ink", "#23201c"), amber = cssVar("--amber", "#e8920c");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, SHARE.width, SHARE.height);
+    ctx.textAlign = "center";
+    ctx.fillStyle = ink; ctx.font = '700 92px "Playfair Display", serif';
+    ctx.fillText("Time ", SHARE.width / 2 - 70, 230);
+    const tw = ctx.measureText("Time ").width;
+    ctx.fillStyle = amber; ctx.fillText("Left", SHARE.width / 2 - 70 + tw + 86, 230);
+    ctx.fillStyle = "#888"; ctx.font = 'italic 38px Georgia, serif';
+    ctx.fillText("for the years that matter", SHARE.width / 2, 300);
+
+    const kid = state.kids[0];
     const pct = Math.round(pctUsed(kid.age, kidOpts(kid)) * 100);
-    trackEl.querySelector(".hero .num").textContent = wk.toLocaleString();
-    trackEl.querySelector(".hero-sub").innerHTML =
-      `<strong>${pct}%</strong> of your in-person time with them is already spent.`;
-    const oldSvg = trackEl.querySelector(".dots");
-    if (oldSvg) oldSvg.outerHTML = svgDots(pct, 100, { cols: 20, aria: `${pct}% of in-person time spent` });
-    trackEl.querySelectorAll(".val").forEach((el) => {
-      const inp = el.parentElement.parentElement.querySelector("input[type=range]");
-      if (inp) el.textContent = inp.value;
-    });
-    syncURL();
+    ctx.fillStyle = amber; ctx.font = '700 300px "Playfair Display", serif';
+    ctx.fillText(pct + "%", SHARE.width / 2, 720);
+    ctx.fillStyle = ink; ctx.font = '600 50px "Playfair Display", serif';
+    ctx.fillText("of your in-person time with", SHARE.width / 2, 850);
+    ctx.fillText("your child is already spent", SHARE.width / 2, 920);
+    ctx.fillStyle = "#888"; ctx.font = '34px -apple-system, Georgia, serif';
+    ctx.fillText(`${weeksLeftHeadline()}  ·  ${weekendsLeft(kid).toLocaleString()} weekends left at home`, SHARE.width / 2, 1040);
+    ctx.font = 'italic 36px Georgia, serif';
+    ctx.fillText("Spend the time you have left", SHARE.width / 2, 1230);
+    ctx.fillText("on the people in it.", SHARE.width / 2, 1280);
+    return canvas;
+  }
+  function weeksLeftHeadline() {
+    return `${headlineCount().toLocaleString()} ${state.unit} left`;
   }
 
-  document.body.addEventListener("input", (e) => {
-    const t = e.target, d = t.dataset;
-    if (d.kidage != null) { state.kids[+d.kidage].age = Number(t.value); updateKidLive(+d.kidage, t.closest(".track")); }
-    else if (d.kidname != null) { state.kids[+d.kidname].name = t.value; syncURL(); }
-    else if (t.id === "par-age" || t.id === "par-days") {
-      if (t.id === "par-age") state.parents.age = Number(t.value);
-      else state.parents.daysPerYear = Number(t.value);
-      const p = state.parents, days = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear));
-      const tr = $("track-parents");
-      tr.querySelector(".hero .num").textContent = days.toLocaleString();
-      tr.querySelector(".hero-sub").textContent = `Seeing them about ${Math.round(p.daysPerYear)} days a year.`;
-      t.closest(".ctrl").querySelector(".val").textContent = t.value;
-      syncURL();
-    }
-    else if (t.id === "fr-meet") {
-      state.friends.meetupsPerYear = Number(t.value);
-      const f = state.friends, meets = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear));
-      const tr = $("track-friends");
-      tr.querySelector(".hero .num").textContent = meets.toLocaleString();
-      tr.querySelector(".hero-sub").textContent = `Meeting about ${Math.round(f.meetupsPerYear)} times a year.`;
-      t.closest(".ctrl").querySelector(".val").textContent = t.value;
-      syncURL();
-    }
-    else if (t.id === "pt-days") {
-      state.partner.daysPerYear = Number(t.value);
-      const pt = state.partner, days = Math.round(daysRemaining(state.age, pt.horizon, pt.daysPerYear));
-      const tr = $("track-partner");
-      tr.querySelector(".hero .num").textContent = days.toLocaleString();
-      tr.querySelector(".hero-sub").textContent =
-        `About ${Math.round(pt.daysPerYear)} days a year together, to a shared age of ${pt.horizon}.`;
-      t.closest(".ctrl").querySelector(".val").textContent = t.value;
-      syncURL();
+  $("save-img").addEventListener("click", () => {
+    try {
+      const canvas = drawShareImage();
+      canvas.toBlob((blob) => {
+        if (!blob) { $("share-status").textContent = "Could not build the image."; return; }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "time-left.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        $("share-status").textContent = "Saved a 1080×1350 image.";
+      }, "image/png");
+    } catch (err) {
+      $("share-status").textContent = "Could not build the image.";
     }
   });
+
+  $("copy-link").addEventListener("click", () => {
+    const url = location.href;
+    const done = () => { $("share-status").textContent = "Link copied — it holds your exact view."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => { $("share-status").textContent = "Copy this URL from the address bar."; });
+    } else {
+      $("share-status").textContent = "Copy this URL from the address bar.";
+    }
+  });
+
+  // ── reveal animation ──────────────────────────────────────────────────────────
+  function setupReveal() {
+    const els = [...document.querySelectorAll(".reveal")];
+    if (reduceMotion || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    els.forEach((e) => io.observe(e));
+  }
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   render();
+  setupReveal();
 </script>
 </body>
 </html>

@@ -57,7 +57,10 @@ try {
   const externalRequests = [];
 
   async function runChecks(reduceMotion) {
-    const context = await browser.newContext(reduceMotion ? { reducedMotion: "reduce" } : {});
+    const context = await browser.newContext(
+      reduceMotion
+        ? { reducedMotion: "reduce", acceptDownloads: true }
+        : { acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"] });
     const page = await context.newPage();
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(String(e)));
@@ -112,6 +115,26 @@ try {
   await page.click('.toggle button[data-unit="years"]');
   const afterUnit = await page.textContent("#m1-unit");
   if (beforeUnit === afterUnit || afterUnit.trim() !== "years") fail("unit toggle did not update the headline");
+
+  // Reveal everything (so reflection buttons are interactable in headless).
+  await page.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in")));
+
+  // Module 3 facts rendered with dot legends.
+  const factLegends = await page.evaluate(() =>
+    [...document.querySelectorAll("#facts .fact .legend-cap")].map((e) => e.textContent.trim()));
+  if (factLegends.length < 4) fail(`expected >=4 fun-fact legends, found ${factLegends.length}`);
+  if (factLegends.some((t) => !t)) fail("a fun-fact dot legend is empty");
+
+  // Save-as-image button wires up (downloads a PNG) without console error.
+  const dl = page.waitForEvent("download", { timeout: 4000 }).catch(() => null);
+  await page.click("#save-img");
+  const download = await dl;
+  if (!download) fail("Save-as-image did not produce a download");
+  if (!/\.png$/.test(download.suggestedFilename())) fail("share image is not a .png");
+
+  // Copy-link button wires up without throwing.
+  await page.click("#copy-link");
+  await page.waitForTimeout(150);
 
   await context.close();
 

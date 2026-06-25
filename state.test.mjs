@@ -25,6 +25,7 @@ function approxState(a, b) {
   if (b.parents) approxObj(a.parents, b.parents, "parents");
   if (b.friends) approxObj(a.friends, b.friends, "friends");
   if (b.partner) approxObj(a.partner, b.partner, "partner");
+  if (b.facts) approxObj(a.facts, b.facts, "facts");
 }
 
 test("round-trip: default demo state", () => {
@@ -54,6 +55,7 @@ test("round-trip: all four tracks (kids + parents + friends + partner)", () => {
     parents: { age: 72, lifeExp: 86, daysPerYear: 8 },
     friends: { meetupsPerYear: 18, horizon: 84 },
     partner: { horizon: 90, daysPerYear: 320 },
+    facts: { storiesPerWeek: 7, lunchesPerYear: 26, pizzasPerWeek: 2 },
   };
   approxState(decodeState(encodeState(m)), m);
 });

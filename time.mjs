@@ -125,6 +125,8 @@ export const DEFAULT_STATE = {
   parents: { age: 68, lifeExp: 85, daysPerYear: 10 },
   friends: { meetupsPerYear: 12, horizon: 85 },
   partner: { horizon: 85, daysPerYear: 300 },
+  // Module 3 editable frequencies (Spec 4) — additive.
+  facts: { storiesPerWeek: 5, lunchesPerYear: 52, pizzasPerWeek: 1 },
 };
 
 // Weekends still at home with a child before they leave (§4.3).
@@ -168,6 +170,8 @@ export function encodeState(model = {}) {
   if (fr) p.set("fr", [fmtNum(fr.meetupsPerYear), fmtNum(fr.horizon)].join("~"));
   const pt = m.partner;
   if (pt) p.set("pt", [fmtNum(pt.horizon), fmtNum(pt.daysPerYear)].join("~"));
+  const fa = m.facts;
+  if (fa) p.set("m3", [fmtNum(fa.storiesPerWeek), fmtNum(fa.lunchesPerYear), fmtNum(fa.pizzasPerWeek)].join("~"));
   return p.toString();
 }
 
@@ -187,6 +191,7 @@ export function decodeState(query = "") {
     parents: { ...DEFAULT_STATE.parents },
     friends: { ...DEFAULT_STATE.friends },
     partner: { ...DEFAULT_STATE.partner },
+    facts: { ...DEFAULT_STATE.facts },
   };
   if (p.has("a")) m.age = clamp(p.get("a"), 0, 120, DEFAULT_STATE.age);
   if (p.has("le")) m.lifeExp = clamp(p.get("le"), 1, 120, DEFAULT_STATE.lifeExp);
@@ -227,6 +232,14 @@ export function decodeState(query = "") {
       daysPerYear: clamp(d, 0, 366, DEFAULT_STATE.partner.daysPerYear),
     };
   }
+  if (p.has("m3")) {
+    const [s, l, z] = String(p.get("m3")).split("~");
+    m.facts = {
+      storiesPerWeek: clamp(s, 0, 21, DEFAULT_STATE.facts.storiesPerWeek),
+      lunchesPerYear: clamp(l, 0, 365, DEFAULT_STATE.facts.lunchesPerYear),
+      pizzasPerWeek: clamp(z, 0, 21, DEFAULT_STATE.facts.pizzasPerWeek),
+    };
+  }
   return m;
 }
 
@@ -246,4 +259,35 @@ export function lifeWeeks({ birth, lifeExp, now, age } = {}) {
   }
   weeksLived = clamp(weeksLived, 0, weeksTotal);
   return { weeksTotal, weeksLived, weeksRemaining: weeksTotal - weeksLived };
+}
+
+// ── Module 3 fun facts + share image (Spec 4) ───────────────────────────────
+// Years of life remaining for the person.
+export function yearsLeft(age, lifeExp) {
+  return Math.max(0, num(lifeExp) - num(age));
+}
+
+// A "this many times left" count = events-per-year × years remaining.
+// All derived (no hard-coded lifetime totals); the per-year rate is the
+// visible assumption shown next to each fact.
+export function funFactCount(perYear, age, lifeExp) {
+  return Math.floor(yearsLeft(age, lifeExp) * Math.max(0, num(perYear)));
+}
+
+// Events that only happen while a child is still at home (Christmases, summers).
+export function untilLeaveHomeCount(perYear, childAge, leaveAge = 18) {
+  const yrs = Math.max(0, clamp(leaveAge, 0, 18, 18) - clamp(childAge, 0, 18, 0));
+  return Math.floor(yrs * Math.max(0, num(perYear)));
+}
+
+// Locked share-image size (portrait, matches the 1080×1350 social frame).
+export const SHARE = { width: 1080, height: 1350 };
+
+// Build the share canvas from an injected factory so it is unit-testable in
+// Node (pass a plain stub) and real in the browser (pass () => document.createElement("canvas")).
+export function createShareCanvas(makeCanvas) {
+  const c = makeCanvas();
+  c.width = SHARE.width;
+  c.height = SHARE.height;
+  return c;
 }
