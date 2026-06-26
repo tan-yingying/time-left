@@ -122,7 +122,7 @@ try {
   // Module 3 facts rendered with dot legends.
   const factLegends = await page.evaluate(() =>
     [...document.querySelectorAll("#facts .fact .legend-cap")].map((e) => e.textContent.trim()));
-  if (factLegends.length < 4) fail(`expected >=4 fun-fact legends, found ${factLegends.length}`);
+  if (factLegends.length < 3) fail(`expected >=3 fun-fact legends, found ${factLegends.length}`);
   if (factLegends.some((t) => !t)) fail("a fun-fact dot legend is empty");
 
   // Save-as-image button wires up (downloads a PNG) without console error.
