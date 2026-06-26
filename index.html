@@ -110,6 +110,8 @@
 
   .track, .fact { background: var(--sub); border: 1px solid var(--line); border-radius: 14px; padding: 20px 18px; margin-top: 16px; }
   .track h3, .fact h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  /* one uniform hero size for every People + Little-things headline */
+  .track .hero, .fact .hero { font-size: clamp(30px, 7vw, 38px); }
   .dots { max-width: 100%; height: auto; display: block; margin: 16px auto 6px; }
   .track .controls, .fact .controls { margin-top: 16px; }
   .fact .emoji { font-size: 17px; }
@@ -455,7 +457,7 @@
       }
       return `<div class="fact" id="fact-${f.key}">
         <h3><span class="emoji">${f.emoji}</span> ${f.title}</h3>
-        <h2 class="hero display" style="font-size:clamp(28px,8vw,44px)"><span class="num" id="f-${f.key}-num"></span> left</h2>
+        <h2 class="hero display"><span class="num" id="f-${f.key}-num"></span> left</h2>
         <p class="hero-sub" id="f-${f.key}-sub"></p>
         <div id="f-${f.key}-dots"></div>
         ${ctrl}
