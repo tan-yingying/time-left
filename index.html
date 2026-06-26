@@ -94,7 +94,7 @@
 
   .track, .fact { background: var(--sub); border: 1px solid var(--line); border-radius: 14px; padding: 20px 18px; margin-top: 16px; }
   .track h3, .fact h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .dots { width: 100%; max-width: 300px; height: auto; display: block; margin: 14px auto 6px; }
+  .dots { max-width: 100%; height: auto; display: block; margin: 16px auto 6px; }
   .track .controls, .fact .controls { margin-top: 16px; }
   .fact .emoji { font-size: 17px; }
 
@@ -211,27 +211,47 @@
     history.replaceState(null, "", q ? "?" + q : location.pathname);
   }
 
-  // ── emoji icon grid — fixed 10×10 = 100 icons, never resizes ────────────────
-  // Only the share that is "spent" changes (crossed out, faded). Stable layout.
-  function iconGrid(emoji, spentPct, noun, intro) {
-    const spent = clampPct(spentPct);
-    const cols = 10, rows = 10, cell = 30, fs = 21, w = cols * cell, h = rows * cell;
+  // ── emoji icon grid — fixed icon SIZE (10 cols), rows grow with the count ───
+  // Crossed = already consumed, solid = remaining. Icon size never rescales, so
+  // dragging a slider just adds/removes whole rows (no misalignment).
+  const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+  function renderIcons(emoji, icons, spentIcons, intro) {
+    const cols = 10, cell = 28, fs = 20;
+    const n = Math.max(0, icons);
+    const rows = Math.ceil(n / cols) || 0;
+    const w = cols * cell, h = rows * cell;
     let out = "";
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < n; i++) {
       const cx = (i % cols) * cell, cy = Math.floor(i / cols) * cell;
       const tx = cx + cell / 2, ty = cy + fs + (cell - fs) / 2 - 3;
-      const sp = i < spent;
+      const sp = i < spentIcons;
       const delay = intro ? ` style="animation-delay:${(i % 50) * 12}ms"` : "";
-      out += `<text class="ico" x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" opacity="${sp ? 0.32 : 1}"${delay}>${emoji}</text>`;
+      out += `<text class="ico" x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" opacity="${sp ? 0.3 : 1}"${delay}>${emoji}</text>`;
       if (sp) {
-        const a = cx + 6, b = cy + 6, c = cx + cell - 6, d = cy + cell - 6;
+        const a = cx + 5, b = cy + 5, c = cx + cell - 5, d = cy + cell - 5;
         out += `<line class="x" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><line class="x" x1="${c}" y1="${b}" x2="${a}" y2="${d}"/>`;
       }
     }
-    return {
-      svg: `<svg class="dots${intro ? " intro" : ""}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin meet" role="img">${out}</svg>`,
-      legend: `each ${emoji} = 1% of ${noun} · ✗ = already spent`,
-    };
+    return `<svg class="dots${intro ? " intro" : ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">${out}</svg>`;
+  }
+  // Literal grid: each icon = a real chunk; grid grows with total; crossed = spent.
+  function countIcons(emoji, total, spent, unitS, unitP, intro) {
+    total = Math.max(0, Math.round(total));
+    spent = Math.max(0, Math.min(Math.round(spent), total));
+    let per = 1;
+    for (const s of STEPS) { per = s; if (Math.ceil(total / per) <= 100) break; }
+    const icons = Math.ceil(total / per);
+    const spentIcons = Math.min(icons, Math.round(spent / per));
+    const legend = total === 0 ? `0 left`
+      : per === 1 ? `each ${emoji} = one ${unitS} · ✗ = already spent`
+      : `each ${emoji} = ${per.toLocaleString()} ${unitP} · ✗ = already spent`;
+    return { svg: renderIcons(emoji, icons, spentIcons, intro), legend };
+  }
+  // Percentage grid: 100 icons, crossed = % already spent (used by the child track,
+  // whose headline metric is the in-person-time oracle %, not a raw count).
+  function pctIcons(emoji, spentPct, noun, intro) {
+    const spent = clampPct(spentPct);
+    return { svg: renderIcons(emoji, 100, spent, intro), legend: `each ${emoji} = 1% of ${noun} · ✗ = already spent` };
   }
   function setGrid(id, g) { $(id).innerHTML = g.svg + `<p class="legend-cap">${g.legend}</p>`; }
 
@@ -308,7 +328,7 @@
     const k = state.kids[0], pct = childPctSpent();
     $("child-wk").textContent = weekendsLeft(k).toLocaleString();
     $("child-cap").innerHTML = `<strong>${pct}%</strong> of your in-person time with them is already spent. Assuming they leave home at 18.`;
-    setGrid("child-dots", iconGrid("🧸", pct, "your in-person time", intro));
+    setGrid("child-dots", pctIcons("🧸", pct, "your in-person time", intro));
     $("kid-age-val").textContent = k.age;
     document.querySelectorAll("#child-toggle button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.preset === k.preset)));
@@ -332,7 +352,7 @@
     const p = state.parents;
     $("par-hero").textContent = Math.round(daysRemaining(p.age, p.lifeExp, p.daysPerYear)).toLocaleString();
     $("par-sub").textContent = `Seeing them about ${Math.round(p.daysPerYear)} days a year, to age ${p.lifeExp}.`;
-    setGrid("par-dots", iconGrid("🍵", 100 * p.age / p.lifeExp, "your time with them", intro));
+    setGrid("par-dots", countIcons("🍵", p.lifeExp * p.daysPerYear, p.age * p.daysPerYear, "day", "days", intro));
     $("par-age-val").textContent = p.age; $("par-days-val").textContent = p.daysPerYear;
   }
 
@@ -352,7 +372,7 @@
     const f = state.friends;
     $("fr-hero").textContent = Math.round(daysRemaining(state.age, f.horizon, f.meetupsPerYear)).toLocaleString();
     $("fr-sub").textContent = `Meeting about ${Math.round(f.meetupsPerYear)} times a year.`;
-    setGrid("fr-dots", iconGrid("☕", 100 * state.age / f.horizon, "your shared time", intro));
+    setGrid("fr-dots", countIcons("☕", f.horizon * f.meetupsPerYear, state.age * f.meetupsPerYear, "meet-up", "meet-ups", intro));
     $("fr-meet-val").textContent = f.meetupsPerYear;
   }
 
@@ -372,7 +392,7 @@
     const pt = state.partner;
     $("pt-hero").textContent = Math.round(yearsLeft(state.age, pt.horizon)).toLocaleString();
     $("pt-sub").textContent = `To a shared age of ${pt.horizon}.`;
-    setGrid("pt-dots", iconGrid("🥂", 100 * state.age / pt.horizon, "your shared years", intro));
+    setGrid("pt-dots", countIcons("🥂", pt.horizon, state.age, "year", "years", intro));
     $("pt-horizon-val").textContent = pt.horizon;
   }
 
@@ -425,13 +445,9 @@
   function updateFact(f, intro) {
     const total = Math.max(0, f.total());
     const spent = Math.max(0, Math.min(f.spent(), total));
-    const remaining = Math.round(total - spent);
-    // Crossed share = spent ÷ total. If nothing remains (incl. frequency 0,
-    // where total is 0), the whole grid is crossed out — "0 left" = all spent.
-    const spentPct = remaining <= 0 ? 100 : (total > 0 ? 100 * spent / total : 100);
-    $(`f-${f.key}-num`).textContent = remaining.toLocaleString();
+    $(`f-${f.key}-num`).textContent = Math.round(total - spent).toLocaleString();
     $(`f-${f.key}-sub`).textContent = f.assume();
-    setGrid(`f-${f.key}-dots`, iconGrid(f.emoji, spentPct, `your ${f.plural}`, intro));
+    setGrid(`f-${f.key}-dots`, countIcons(f.emoji, total, spent, f.unit, f.plural, intro));
     if (f.editable) $(`f-${f.key}-val`).textContent = state.facts[f.editable];
   }
 
