@@ -426,7 +426,9 @@
     const total = Math.max(0, f.total());
     const spent = Math.max(0, Math.min(f.spent(), total));
     const remaining = Math.round(total - spent);
-    const spentPct = total > 0 ? 100 * spent / total : 0;
+    // Crossed share = spent ÷ total. If nothing remains (incl. frequency 0,
+    // where total is 0), the whole grid is crossed out — "0 left" = all spent.
+    const spentPct = remaining <= 0 ? 100 : (total > 0 ? 100 * spent / total : 100);
     $(`f-${f.key}-num`).textContent = remaining.toLocaleString();
     $(`f-${f.key}-sub`).textContent = f.assume();
     setGrid(`f-${f.key}-dots`, iconGrid(f.emoji, spentPct, `your ${f.plural}`, intro));
