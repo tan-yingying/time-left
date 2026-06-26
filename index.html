@@ -120,7 +120,10 @@
   .btn { font-family: inherit; border: 1px solid var(--amber); background: var(--amber); color: #fff; border-radius: 999px; padding: 13px 26px; font-size: 14px; font-weight: 700; letter-spacing: .02em; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease; box-shadow: 0 8px 20px -10px var(--amber); }
   .btn:hover { transform: translateY(-1px); }
   .btn.secondary { background: transparent; color: var(--amber); box-shadow: none; }
-  .reflect { text-align: center; font-family: var(--serif); font-style: italic; color: var(--ink); margin: 8px auto 0; max-width: 430px; font-size: 22px; line-height: 1.4; }
+  .reflect { text-align: center; font-family: var(--serif); font-style: italic; color: var(--ink); margin: 8px auto 0; max-width: 460px; font-size: 21px; line-height: 1.45; border: 0; padding: 0; }
+  .cite { text-align: center; color: var(--muted); font-size: 13px; margin: 14px auto 0; letter-spacing: .01em; }
+  .cite a { color: var(--amber); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); }
+  .cite a:hover { border-bottom-color: var(--amber); }
 
   footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
   .privacy { max-width: 430px; margin: 14px auto 0; }
@@ -202,7 +205,8 @@
   <!-- Reflection footer -->
   <section class="module reveal" id="module-reflect" aria-labelledby="reflect-label">
     <p class="eyebrow" id="reflect-label">The point</p>
-    <p class="reflect">None of this is morbid. It's permission to spend the time you have left on the people in it.</p>
+    <blockquote class="reflect">“If you're in your last 10% of time with someone you love, keep that fact in the front of your mind when you're with them and treat that time as what it actually is: precious.”</blockquote>
+    <p class="cite">— Tim Urban, <a href="https://waitbutwhy.com/2015/12/the-tail-end.html" target="_blank" rel="noopener noreferrer">The Tail End</a>, the essay this is built on.</p>
     <div class="actions">
       <button class="btn" id="save-img">Save as image</button>
       <button class="btn secondary" id="copy-link">Copy link</button>
